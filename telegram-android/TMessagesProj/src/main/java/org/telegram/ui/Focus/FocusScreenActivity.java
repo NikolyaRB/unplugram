@@ -1,10 +1,14 @@
 package org.telegram.ui.Focus;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import androidx.core.graphics.ColorUtils;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.SectionsScrollView;
 import java.util.HashSet;
@@ -62,6 +66,20 @@ public abstract class FocusScreenActivity extends BaseFragment {
         fragmentView = root;
         return root;
     }
+    @Override protected void onViewCreated(View view) {
+        super.onViewCreated(view);
+        Drawable glass = actionBar.getBackground();
+        if (glass != null) {
+            // The shared fade can be transparent where bright controls scroll under the title.
+            GradientDrawable scrim = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[] {ColorUtils.setAlphaComponent(FocusViews.BACKGROUND, 232),
+                            ColorUtils.setAlphaComponent(FocusViews.BACKGROUND, 184)});
+            actionBar.setBackground(null);
+            actionBar.setBackground(new LayerDrawable(new Drawable[] {glass, scrim}));
+        }
+    }
+
+    @Override public boolean isLightStatusBar() { return false; }
     @Override public boolean isSupportEdgeToEdge() { return true; }
     @Override public void onResume() { super.onResume(); resumed = true; glassScroll.post(this::cacheScrollingCards); }
     @Override public void onPause() {

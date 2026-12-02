@@ -7,6 +7,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Button;
+import android.widget.ImageView;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.telegram.messenger.AndroidUtilities;
@@ -39,29 +40,43 @@ public final class FocusScenariosActivity extends FocusScreenActivity {
         if (column == null) return;
         Context c = column.getContext(); column.removeAllViews(); states.clear(); buttons.clear();
         FocusStore store = FocusStore.forAccount(currentAccount);
-        FocusViews.muted(column, c.getString(R.string.FocusScenariosHint), 15);
-        FocusViews.primaryButton(column, R.string.FocusScenarioCreate, () -> presentFragment(new FocusScenarioEditActivity(currentAccount, null)));
         if (!store.controlsEnabled()) FocusViews.muted(column, c.getString(R.string.FocusGlobalPausedHint), 14);
-        if (store.scenarios().isEmpty()) {
-            LinearLayout empty = FocusViews.card(column);
-            FocusViews.text(empty, c.getString(R.string.FocusScenariosEmpty), 21, true);
+        java.util.List<FocusScenario> scenarios = store.scenarios();
+        if (scenarios.isEmpty()) {
+            LinearLayout empty = FocusViews.featureCard(column);
+            ImageView calendar = FocusViews.icon(c, R.drawable.msg_calendar, FocusViews.MILK);
+            calendar.setBackground(FocusViews.rounded(FocusViews.RAISED, 16, false));
+            int inset = AndroidUtilities.dp(13);
+            calendar.setPadding(inset, inset, inset, inset);
+            int size = AndroidUtilities.dp(50);
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(size, size);
+            iconParams.bottomMargin = AndroidUtilities.dp(16);
+            empty.addView(calendar, iconParams);
+            FocusViews.heading(FocusViews.text(empty, c.getString(R.string.FocusScenariosEmpty), 26, true));
             FocusViews.muted(empty, c.getString(R.string.FocusScenariosEmptyHint), 15);
+            FocusViews.primaryButton(empty, R.string.FocusScenarioCreate,
+                    () -> presentFragment(new FocusScenarioEditActivity(currentAccount, null)));
+            return;
         }
+        FocusViews.primaryButton(column, R.string.FocusScenarioCreate,
+                () -> presentFragment(new FocusScenarioEditActivity(currentAccount, null)));
         long now = System.currentTimeMillis(); TimeZone zone = TimeZone.getDefault();
-        for (FocusScenario scenario : store.scenarios()) {
+        for (FocusScenario scenario : scenarios) {
             LinearLayout card = FocusViews.card(column);
             boolean active = scenario.active(now, zone);
             String state = !store.controlsEnabled() ? c.getString(R.string.FocusPaused) : active
                 ? c.getString(scenario.manualActive ? R.string.FocusScenarioManual : R.string.FocusScenarioScheduled)
                 : c.getString(R.string.FocusScenarioInactive);
-            FocusViews.text(card, scenario.name, 21, true);
-            states.put(scenario, FocusViews.muted(card, state + " · " + scope(c, scenario), 14));
+            FocusViews.heading(FocusViews.text(card, scenario.name, 21, true));
+            states.put(scenario, FocusViews.text(card, state, 14, true));
+            FocusViews.muted(card, scope(c, scenario), 14);
             if (scenario.scheduleEnabled) FocusViews.muted(card, days(c, scenario.weekdays) + " · " + FocusViews.time(scenario.startMinute) + " — " + FocusViews.time(scenario.endMinute), 14);
-            Button toggle = FocusViews.primaryButton(card, active ? R.string.FocusScenarioStop : R.string.FocusScenarioStart, () -> {
+            Button toggle = FocusViews.button(card, active ? R.string.FocusScenarioStop : R.string.FocusScenarioStart, () -> {
                 store.saveScenario(scenario.active(System.currentTimeMillis(), TimeZone.getDefault()) ? scenario.stop(System.currentTimeMillis(), TimeZone.getDefault()) : scenario.start()); render();
             });
             buttons.put(scenario, toggle);
-            FocusViews.navigation(card, c.getString(R.string.FocusScenarioEdit), "", () -> presentFragment(new FocusScenarioEditActivity(currentAccount, scenario.id)));
+            FocusViews.navigation(card, R.drawable.msg_settings, c.getString(R.string.FocusScenarioEdit),
+                    null, () -> presentFragment(new FocusScenarioEditActivity(currentAccount, scenario.id)));
         }
         FocusViews.muted(column, c.getString(R.string.FocusScenarioUnionHint), 13);
     }
@@ -74,8 +89,7 @@ public final class FocusScenariosActivity extends FocusScreenActivity {
             String state = !controls ? c.getString(R.string.FocusPaused) : active
                 ? c.getString(row.manualActive ? R.string.FocusScenarioManual : R.string.FocusScenarioScheduled)
                 : c.getString(R.string.FocusScenarioInactive);
-            String label = state + " · " + scope(c, row);
-            if (!label.contentEquals(entry.getValue().getText())) entry.getValue().setText(label);
+            if (!state.contentEquals(entry.getValue().getText())) entry.getValue().setText(state);
             Button button = buttons.get(row); String action = c.getString(active ? R.string.FocusScenarioStop : R.string.FocusScenarioStart);
             if (button != null && !action.contentEquals(button.getText())) button.setText(action);
         }

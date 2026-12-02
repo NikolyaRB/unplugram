@@ -17,6 +17,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 
@@ -90,18 +91,23 @@ public final class FocusEntryGate implements Application.ActivityLifecycleCallba
         gate.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight);
         LinearLayout column = FocusViews.column(activity);
         column.setPadding(AndroidUtilities.dp(20), AndroidUtilities.statusBarHeight + AndroidUtilities.dp(28), AndroidUtilities.dp(20), AndroidUtilities.dp(20));
-        FocusViews.label(column, R.string.FocusPurposeMode);
-        FocusViews.text(column, activity.getString(R.string.FocusPurposeQuestion), 28, true);
-        FocusViews.muted(column, activity.getString(R.string.FocusPurposePrompt), 16);
-        EditText input = FocusViews.input(column, draft, R.string.FocusPurposeExample, false);
+        LinearLayout form = FocusViews.featureCard(column);
+        ImageView mark = new ImageView(activity);
+        mark.setImageResource(R.drawable.focus_app_icon);
+        mark.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int markSize = AndroidUtilities.dp(42);
+        LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(markSize, markSize);
+        markParams.bottomMargin = AndroidUtilities.dp(16);
+        form.addView(mark, markParams);
+        FocusViews.heading(FocusViews.text(form, activity.getString(R.string.FocusPurposeQuestion), 32, true));
+        FocusViews.muted(form, activity.getString(R.string.FocusPurposePrompt), 15);
+        EditText input = FocusViews.input(form, draft, R.string.FocusPurposeExample, false);
         input.setTag("focus-purpose-input");
         input.setMinLines(2);
         input.setSaveEnabled(false);
         input.setFreezesText(false);
         input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(FocusPurpose.MAX_LENGTH)});
-        android.view.View buttonGap = new android.view.View(activity);
-        column.addView(buttonGap, new LinearLayout.LayoutParams(1, AndroidUtilities.dp(16)));
-        Button next = FocusViews.primaryButton(column, R.string.FocusPurposeContinue, () -> {
+        Button next = FocusViews.primaryButton(form, R.string.FocusPurposeContinue, () -> {
             try {
                 String purpose = FocusPurpose.checked(input.getText().toString());
                 try (FocusHistory history = FocusHistory.forAccount(UserConfig.selectedAccount)) {
@@ -121,13 +127,11 @@ public final class FocusEntryGate implements Application.ActivityLifecycleCallba
         });
         next.setTag("focus-purpose-continue");
         next.setEnabled(FocusPurpose.valid(draft));
-        next.setAlpha(next.isEnabled() ? 1 : 0.45f);
         input.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
                 draft = text.toString();
                 next.setEnabled(FocusPurpose.valid(draft));
-                next.setAlpha(next.isEnabled() ? 1 : 0.45f);
             }
             @Override public void afterTextChanged(Editable text) { }
         });

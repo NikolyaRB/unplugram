@@ -58,7 +58,6 @@ public final class FocusHistoryActivity extends FocusScreenActivity {
             FocusViews.text(column, context.getString(R.string.FocusHistoryCount, count), 18, true);
             exportButton = FocusViews.primaryButton(column, R.string.FocusExportXlsx, this::chooseDestination);
             exportButton.setEnabled(count > 0 && !exporting);
-            exportButton.setAlpha(exportButton.isEnabled() ? 1 : 0.45f);
             if (count == 0) FocusViews.muted(FocusViews.card(column), context.getString(R.string.FocusHistoryEmpty), 15);
             for (FocusVisit visit : history.recent()) {
                 LinearLayout card = FocusViews.card(column);
@@ -90,7 +89,8 @@ public final class FocusHistoryActivity extends FocusScreenActivity {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        intent.putExtra(Intent.EXTRA_TITLE, "Eclipse-goals-" + new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(new Date()) + ".xlsx");
+        intent.putExtra(Intent.EXTRA_TITLE, column.getContext().getString(R.string.FocusAppName) + "-goals-"
+                + new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(new Date()) + ".xlsx");
         try { startActivityForResult(intent, EXPORT); }
         catch (Exception error) { FileLog.e(error); Toast.makeText(column.getContext(), R.string.FocusExportError, Toast.LENGTH_LONG).show(); }
     }

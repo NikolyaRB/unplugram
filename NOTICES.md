@@ -1,8 +1,8 @@
-# Изменения Eclipse
+# Изменения unplugram
 
-Eclipse — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
+unplugram (ранее Eclipse) — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
 
-Следующие файлы изменены или добавлены к upstream в версии Eclipse 0.7.5 от 2 декабря 2026 года. Пути указаны относительно `telegram-android`.
+Следующие файлы изменены или добавлены к upstream в версии unplugram 0.8.0 от 2 декабря 2026 года. Пути указаны относительно `telegram-android`.
 
 - `TMessagesProj/build.gradle`
 - `TMessagesProj/config/release/AndroidManifest_standalone.xml`
@@ -18,6 +18,7 @@ Eclipse — учебный форк Telegram Android под GNU GPL v2 или н
 - `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusAccess.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusBudget.java`

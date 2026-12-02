@@ -2,11 +2,14 @@ package org.telegram.ui.Focus;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.Gravity;
+import android.os.Build;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.FrameLayout;
 import android.view.View;
@@ -30,13 +33,16 @@ import java.util.Locale;
 
 final class FocusViews {
     static final int BACKGROUND = 0xff161b23;
-    static final int SURFACE = 0xe9212a37;
-    static final int RAISED = 0xcc2e3a4c;
-    static final int BORDER = 0xff7185a0;
-    static final int TEXT = 0xfff2f6fc;
-    static final int MUTED = 0xffaebcce;
-    static final int MILK = 0xffbad8ff;
-    static final int INK = 0xff101b2c;
+    static final int SURFACE = 0xff22262e;
+    static final int RAISED = 0xff2e333d;
+    static final int BORDER = 0xff858992;
+    static final int TEXT = 0xfff7f5f0;
+    static final int MUTED = 0xffb7bbc3;
+    static final int MILK = 0xfff3ecdc;
+    static final int INK = 0xff191b20;
+    private static final int DISABLED_ACTION = 0xff373b44;
+    private static final int HAIRLINE = 0x24ffffff;
+    private static final int RIPPLE = 0x20ffffff;
 
     private FocusViews() { }
 
@@ -76,17 +82,25 @@ final class FocusViews {
     }
 
     static LinearLayout card(LinearLayout parent) {
+        return card(parent, rounded(SURFACE, 24, false));
+    }
+
+    static LinearLayout featureCard(LinearLayout parent) {
+        GradientDrawable surface = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[] {0xff383a41, SURFACE, 0xff252830});
+        surface.setCornerRadius(AndroidUtilities.dp(24));
+        surface.setStroke(AndroidUtilities.dp(1), HAIRLINE);
+        return card(parent, surface);
+    }
+
+    private static LinearLayout card(LinearLayout parent, GradientDrawable surface) {
         LinearLayout card = new LinearLayout(parent.getContext());
         card.setOrientation(LinearLayout.VERTICAL);
         int pad = AndroidUtilities.dp(16);
         card.setPadding(pad, pad, pad, pad);
-        GradientDrawable glass = new GradientDrawable();
-        glass.setColor(0xff212b38);
-        glass.setCornerRadius(AndroidUtilities.dp(22));
-        glass.setStroke(AndroidUtilities.dp(1), 0x426e85a4);
-        card.setBackground(glass);
+        card.setBackground(surface);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.bottomMargin = AndroidUtilities.dp(12);
+        params.bottomMargin = AndroidUtilities.dp(16);
         parent.addView(card, params);
         return card;
     }
@@ -94,14 +108,19 @@ final class FocusViews {
     static TextView text(LinearLayout parent, CharSequence value, int size, boolean bold) {
         TextView text = new TextView(parent.getContext());
         text.setText(value);
-        text.setTextSize(Math.min(size, 24));
+        text.setTextSize(size);
         text.setTextColor(TEXT);
-        if (bold) text.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        text.setLineSpacing(AndroidUtilities.dp(3), 1);
+        if (bold) text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        if (size >= 24) text.setLetterSpacing(-0.02f);
+        text.setLineSpacing(0, size >= 20 ? 1.12f : 1.2f);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.bottomMargin = AndroidUtilities.dp(10);
+        params.bottomMargin = AndroidUtilities.dp(8);
         parent.addView(text, params);
         return text;
+    }
+
+    static void heading(TextView view) {
+        if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
     }
 
     static TextView muted(LinearLayout parent, CharSequence value, int size) {
@@ -111,10 +130,19 @@ final class FocusViews {
     }
 
     static TextView label(LinearLayout parent, int value) {
-        TextView text = muted(parent, parent.getContext().getString(value), 11);
-        text.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        text.setLetterSpacing(0.06f);
+        TextView text = text(parent, parent.getContext().getString(value), 14, true);
+        text.setTextColor(MUTED);
+        heading(text);
         return text;
+    }
+
+    static ImageView icon(Context context, int resource, int color) {
+        ImageView view = new ImageView(context);
+        view.setImageResource(resource);
+        view.setColorFilter(color);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return view;
     }
 
     static Button button(LinearLayout parent, int label, Runnable action) {
@@ -129,11 +157,17 @@ final class FocusViews {
         Button button = new Button(parent.getContext());
         button.setText(label);
         button.setAllCaps(false);
-        button.setTextSize(16);
-        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        button.setTextColor(primary ? INK : TEXT);
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x227daaff),
-                rounded(primary ? MILK : RAISED, 24, !primary), rounded(0xffffffff, 24, false)));
+        button.setTextSize(15);
+        button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        button.setTextColor(new ColorStateList(new int[][] {{-android.R.attr.state_enabled}, {}},
+                new int[] {MUTED, primary ? INK : TEXT}));
+        RippleDrawable background = new RippleDrawable(ColorStateList.valueOf(primary ? 0x22000000 : RIPPLE),
+                rounded(primary ? MILK : RAISED, 16, false), rounded(Color.WHITE, 16, false));
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[] {-android.R.attr.state_enabled}, rounded(DISABLED_ACTION, 16, false));
+        states.addState(new int[] {}, background);
+        button.setBackground(states);
+        button.setStateListAnimator(null);
         int padding = AndroidUtilities.dp(12);
         button.setPadding(padding, padding, padding, padding);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
@@ -180,33 +214,54 @@ final class FocusViews {
         view.setTextColor(TEXT);
         view.setChecked(checked);
         view.setThumbTintList(checkedColors(MILK, MUTED));
-        view.setTrackTintList(checkedColors(0xff466a96, 0xff354254));
+        view.setTrackTintList(checkedColors(0xff6d675b, 0xff454b55));
         view.setSwitchPadding(AndroidUtilities.dp(12));
         view.setMinHeight(AndroidUtilities.dp(48));
         parent.addView(view, new LinearLayout.LayoutParams(-1, -2));
         return view;
     }
 
-    static void clickableCard(LinearLayout card, Runnable action) {
-        card.setBackground(new RippleDrawable(ColorStateList.valueOf(0x227daaff),
-                rounded(SURFACE, 22, true), rounded(0xffffffff, 22, false)));
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setOnClickListener(view -> action.run());
+    static void navigation(LinearLayout parent, String title, String value, Runnable action) {
+        navigation(parent, 0, title, value, action);
     }
 
-    static void navigation(LinearLayout parent, String title, String value, Runnable action) {
-        LinearLayout row = new LinearLayout(parent.getContext()); row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, AndroidUtilities.dp(7), 0, AndroidUtilities.dp(7));
-        LinearLayout copy = new LinearLayout(parent.getContext()); copy.setOrientation(LinearLayout.VERTICAL);
+    static void navigation(LinearLayout parent, int icon, String title, String value, Runnable action) {
+        Context context = parent.getContext();
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPaddingRelative(0, AndroidUtilities.dp(9), 0, AndroidUtilities.dp(9));
+        if (icon != 0) {
+            ImageView glyph = icon(context, icon, MILK);
+            glyph.setBackground(rounded(RAISED, 12, false));
+            int inset = AndroidUtilities.dp(9);
+            glyph.setPadding(inset, inset, inset, inset);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(AndroidUtilities.dp(38), AndroidUtilities.dp(38));
+            params.setMarginEnd(AndroidUtilities.dp(12));
+            row.addView(glyph, params);
+        }
+        LinearLayout copy = new LinearLayout(context);
+        copy.setOrientation(LinearLayout.VERTICAL);
         row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
-        text(copy, title, 17, false);
-        if (value != null && !value.isEmpty()) muted(copy, value, 13);
-        TextView arrow = new TextView(parent.getContext()); arrow.setText("›"); arrow.setTextColor(MUTED); arrow.setTextSize(25);
-        row.addView(arrow, new LinearLayout.LayoutParams(AndroidUtilities.dp(20), -2));
-        row.setMinimumHeight(AndroidUtilities.dp(60));
-        row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x227daaff), null, rounded(0xffffffff, 12, false)));
-        row.setOnClickListener(v -> action.run()); row.setFocusable(true);
+        TextView name = text(copy, title, 16, true);
+        ((LinearLayout.LayoutParams) name.getLayoutParams()).bottomMargin = 0;
+        if (value != null && !value.isEmpty()) {
+            TextView subtitle = muted(copy, value, 13);
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) subtitle.getLayoutParams();
+            params.topMargin = AndroidUtilities.dp(2);
+            params.bottomMargin = 0;
+        }
+        ImageView arrow = icon(context, R.drawable.msg_arrowright, MUTED);
+        // The small disclosure points toward the next screen in the current layout direction.
+        arrow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) ->
+                v.setScaleX(v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1));
+        LinearLayout.LayoutParams arrowParams = new LinearLayout.LayoutParams(AndroidUtilities.dp(16), AndroidUtilities.dp(16));
+        arrowParams.setMarginStart(AndroidUtilities.dp(8));
+        row.addView(arrow, arrowParams);
+        row.setMinimumHeight(AndroidUtilities.dp(56));
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(RIPPLE), null, rounded(Color.WHITE, 12, false)));
+        row.setOnClickListener(v -> action.run());
+        row.setFocusable(true);
+        if (Build.VERSION.SDK_INT >= 28) row.setScreenReaderFocusable(true);
         parent.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
@@ -245,14 +300,12 @@ final class FocusViews {
                                   Runnable back, Runnable edit, Runnable temporary, Runnable share) {
         LinearLayout column = column(context);
         column.setGravity(Gravity.CENTER_VERTICAL);
-        label(column, R.string.FocusModeLabel);
-        text(column, context.getString(R.string.FocusPauseTitle), 30, true);
-        LinearLayout details = card(column);
+        LinearLayout details = featureCard(column);
+        heading(text(details, context.getString(R.string.FocusPauseTitle), 30, true));
         text(details, store.title(dialogId), 21, true);
         text(details, blockedText(context, store, dialogId), 17, false);
         muted(details, usage(context, store, dialogId), 14);
-        muted(column, context.getString(R.string.FocusCombinedHint), 14);
-        primaryButton(column, R.string.FocusBack, back);
+        primaryButton(details, R.string.FocusBack, back);
         button(column, R.string.FocusEmergency, temporary);
         muted(column, context.getString(R.string.FocusEmergencyHint), 13);
         button(column, R.string.FocusShare, share);

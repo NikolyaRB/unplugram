@@ -1,30 +1,32 @@
 package org.telegram.ui.Focus;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserObject;
-import org.telegram.messenger.focus.FocusPolicy;
-import org.telegram.messenger.focus.FocusRule;
 import org.telegram.messenger.focus.FocusStore;
 import org.telegram.messenger.focus.FocusBudget;
-import org.telegram.messenger.focus.FocusHistory;
+import org.telegram.messenger.focus.FocusScenario;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
-import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.DialogsActivity;
 
+import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 
 /** The fork's control center: entry from the home screen, rules, global pause and appearance. */
 public final class FocusDashboardActivity extends FocusScreenActivity {
@@ -55,41 +57,123 @@ public final class FocusDashboardActivity extends FocusScreenActivity {
         column.removeAllViews();
         Context context = column.getContext();
         FocusStore store = FocusStore.forAccount(currentAccount);
+        long now = System.currentTimeMillis();
+        int channelMinutes = store.channelMinutes();
+        FocusBudget budget = FocusBudget.channels(channelMinutes, store.channelUsed(now));
+        showBudget(context, budget, store.controlsEnabled());
+
         LinearLayout control = FocusViews.card(column);
         Switch master = FocusViews.toggle(control, R.string.FocusAllEnabled, store.controlsEnabled());
-        FocusViews.muted(control, context.getString(R.string.FocusMeterHint), 13);
-        master.setOnCheckedChangeListener((button, checked) -> { store.setControlsEnabled(checked); render(); });
+        TextView controlsHint = FocusViews.muted(control, context.getString(R.string.FocusAllHint), 13);
+        master.setOnCheckedChangeListener((button, checked) -> {
+            boolean focused = button.isFocused();
+            store.setControlsEnabled(checked);
+            render();
+            if (focused) column.findViewWithTag("eclipse-controls-toggle").requestFocus();
+        });
+        master.setTag("eclipse-controls-toggle");
+        ((LinearLayout.LayoutParams) controlsHint.getLayoutParams()).bottomMargin = 0;
 
         LinearLayout modes = FocusViews.card(column);
-        FocusViews.label(modes, R.string.FocusMenu);
+        FocusViews.label(modes, R.string.FocusRulesSection);
+        List<FocusScenario> scenarios = store.scenarios();
         int active = 0;
-        for (org.telegram.messenger.focus.FocusScenario scenario : store.scenarios()) if (store.controlsEnabled() && scenario.active(System.currentTimeMillis(), java.util.TimeZone.getDefault())) active++;
-        FocusViews.navigation(modes, context.getString(R.string.FocusScenariosTitle),
-                context.getString(R.string.FocusScenariosSummary, store.scenarios().size(), active),
+        if (store.controlsEnabled()) {
+            TimeZone zone = TimeZone.getDefault();
+            for (FocusScenario scenario : scenarios) if (scenario.active(now, zone)) active++;
+        }
+        FocusViews.navigation(modes, R.drawable.msg_calendar, context.getString(R.string.FocusScenariosTitle),
+                scenarios.isEmpty() ? context.getString(R.string.FocusScenariosEmpty)
+                        : context.getString(R.string.FocusScenariosSummary, scenarios.size(), active),
                 () -> presentFragment(new FocusScenariosActivity(currentAccount)));
-        FocusViews.navigation(modes, context.getString(R.string.FocusChannelTitle),
-                store.channelMinutes() > 0 ? FocusBudget.remainingClock(FocusBudget.channels(store.channelMinutes(), store.channelUsed(System.currentTimeMillis())).remainingMillis) + " · " + store.channelMinutes() + " мин/день" : context.getString(R.string.FocusBudgetOff),
-                () -> presentFragment(new FocusBudgetActivity(currentAccount)));
-
-        LinearLayout rules = FocusViews.card(column);
-        FocusViews.label(rules, R.string.FocusChatsSection);
-        FocusViews.navigation(rules, context.getString(R.string.FocusAddChat), context.getString(R.string.FocusChooseScopeHint), this::chooseChat);
-        for (Map.Entry<Long, String> entry : store.dialogs().entrySet()) {
-            FocusViews.navigation(rules, entry.getValue(), FocusViews.usage(context, store, entry.getKey()),
-                    () -> presentFragment(new FocusSettingsActivity(currentAccount, entry.getKey(), entry.getValue())));
+        FocusViews.navigation(modes, R.drawable.msg_add, context.getString(R.string.FocusAddChatRule),
+                context.getString(R.string.FocusChooseScopeHint), this::chooseChat);
+        Map<Long, String> dialogs = store.dialogs();
+        if (!dialogs.isEmpty()) {
+            LinearLayout rules = FocusViews.card(column);
+            FocusViews.label(rules, R.string.FocusChatsSection);
+            for (Map.Entry<Long, String> entry : dialogs.entrySet()) {
+                FocusViews.navigation(rules, entry.getValue(), FocusViews.usage(context, store, entry.getKey()),
+                        () -> presentFragment(new FocusSettingsActivity(currentAccount, entry.getKey(), entry.getValue())));
+            }
         }
         LinearLayout habits = FocusViews.card(column);
-        FocusViews.label(habits, R.string.FocusPurposeMode);
+        FocusViews.label(habits, R.string.FocusPurposeTitle);
         Switch purposeSwitch = FocusViews.toggle(habits, R.string.FocusPurposeToggle, store.purposeEnabled());
         purposeSwitch.setOnCheckedChangeListener((button, checked) -> store.setPurposeEnabled(checked));
-        FocusViews.navigation(habits, context.getString(R.string.FocusHistoryTitle), context.getString(R.string.FocusHistoryAction),
+        FocusViews.navigation(habits, R.drawable.msg_recent, context.getString(R.string.FocusHistoryTitle), null,
                 () -> presentFragment(new FocusHistoryActivity(currentAccount)));
-        FocusViews.navigation(habits, context.getString(R.string.FocusFriends), context.getString(R.string.FocusFriendsSummary, store.friends().size()),
+        LinearLayout settings = FocusViews.card(column);
+        FocusViews.label(settings, R.string.FocusExtrasSection);
+        FocusViews.navigation(settings, R.drawable.msg_contacts, context.getString(R.string.FocusFriends),
+                context.getString(R.string.FocusRecipientsCount, store.friends().size()),
                 () -> presentFragment(new FocusFriendsActivity(currentAccount, false)));
-        LinearLayout appearance = FocusViews.card(column);
-        FocusViews.navigation(appearance, context.getString(R.string.FocusPaletteName),
-                context.getString(R.string.FocusPaletteHint), Theme::selectEclipseTheme);
-        FocusViews.label(column, R.string.FocusFooter);
+        FocusViews.navigation(settings, R.drawable.msg_theme, context.getString(R.string.FocusPaletteName), null, Theme::selectEclipseTheme);
+    }
+
+    private void showBudget(Context context, FocusBudget budget, boolean controlsEnabled) {
+        LinearLayout feature = FocusViews.featureCard(column);
+        LinearLayout overview = new LinearLayout(context);
+        overview.setGravity(Gravity.CENTER_VERTICAL);
+        feature.addView(overview, new LinearLayout.LayoutParams(-1, -2));
+
+        LinearLayout copy = new LinearLayout(context);
+        copy.setOrientation(LinearLayout.VERTICAL);
+        overview.addView(copy, new LinearLayout.LayoutParams(0, -2, 1));
+        FocusViews.label(copy, R.string.FocusChannelToday);
+        if (!budget.limited()) {
+            FocusViews.text(copy, context.getString(R.string.FocusBudgetUnset), 26, true);
+        } else {
+            TextView time = FocusViews.text(copy, FocusBudget.remainingClock(budget.remainingMillis), 36, true);
+            time.setFontFeatureSettings("tnum");
+            time.setContentDescription(context.getString(R.string.FocusRemainingChannelTime, time.getText()));
+            FocusViews.muted(copy, controlsEnabled
+                    ? context.getString(R.string.FocusChannelUsedOfTotal, FocusBudget.usedClock(budget.usedMillis),
+                            FocusBudget.usedClock(budget.limitMillis))
+                    : context.getString(R.string.FocusPaused), 13);
+        }
+        if (context.getResources().getConfiguration().fontScale <= 1.3f) {
+            int size = AndroidUtilities.dp(76);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.setMarginStart(AndroidUtilities.dp(8));
+            overview.addView(new BudgetDial(context, budget, controlsEnabled), params);
+        }
+        FocusViews.primaryButton(feature, R.string.FocusEditBudget, () -> presentFragment(new FocusBudgetActivity(currentAccount)));
+    }
+
+    private static final class BudgetDial extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF ring = new RectF();
+        private final float sweep;
+        private final boolean trackOnly;
+
+        BudgetDial(Context context, FocusBudget budget, boolean controlsEnabled) {
+            super(context);
+            sweep = budget.limited() ? 360f * budget.remainingMillis / budget.limitMillis : 0;
+            trackOnly = !budget.limited() || !controlsEnabled;
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            float center = getWidth() / 2f;
+            float radius = center - AndroidUtilities.dp(5);
+            ring.set(center - radius, center - radius, center + radius, center + radius);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(AndroidUtilities.dp(3));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setColor(FocusViews.BORDER);
+            paint.setAlpha(96);
+            canvas.drawCircle(center, center, radius, paint);
+            if (!trackOnly && sweep > 0) {
+                paint.setColor(FocusViews.MILK);
+                canvas.drawArc(ring, -90, sweep, false, paint);
+            }
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(FocusViews.BORDER);
+            canvas.drawCircle(center, center, center * .57f, paint);
+            paint.setColor(FocusViews.SURFACE);
+            canvas.drawCircle(center - center * .17f, center - center * .09f, center * .53f, paint);
+        }
     }
     private void chooseChat() {
         Bundle args = new Bundle();

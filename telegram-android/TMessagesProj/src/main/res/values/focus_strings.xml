@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="FocusAppName">Eclipse</string>
-    <string name="FocusTitle">Eclipse</string>
+    <string name="FocusAppName" translatable="false">unplugram</string>
+    <string name="FocusTitle">@string/FocusAppName</string>
     <string name="FocusMenu">Ограничения времени</string>
     <string name="FocusSave">Сохранить</string>
     <string name="FocusEnabled">Включить ограничения</string>
@@ -29,7 +29,7 @@
     <string name="FocusOn">Включено</string>
     <string name="FocusChat">Чат</string>
     <string name="FocusPreview">Предпросмотр ограничен. Откройте чат для настройки.</string>
-    <string name="FocusControlCenter">Настройки Eclipse</string>
+    <string name="FocusControlCenter">Настройки unplugram</string>
     <string name="FocusHero">Время под контролем</string>
     <string name="FocusHeroSubtitle">Ваши чаты, ваше время, ваши правила.</string>
     <string name="FocusModeLabel">РЕЖИМ ФОКУСА</string>
@@ -50,16 +50,16 @@
     <string name="FocusDailySummary">Лимит: %1$d мин в день</string>
     <string name="FocusScheduleSummary">Пауза: %1$s–%2$s</string>
     <string name="FocusAppearance">Оформление</string>
-    <string name="FocusPaletteName">Оформление Eclipse</string>
+    <string name="FocusPaletteName">Оформление unplugram</string>
     <string name="FocusPaletteHint">Стеклянная панель и спокойные полупрозрачные поверхности.</string>
-    <string name="FocusApplyPalette">Применить палитру Eclipse</string>
+    <string name="FocusApplyPalette">Применить палитру unplugram</string>
     <string name="FocusPaletteApplied">Палитра применена</string>
-    <string name="FocusFooter">Eclipse · 0.7.5</string>
+    <string name="FocusFooter">unplugram · 0.8.0</string>
     <string name="FocusSmoothScrolling">Плавная прокрутка</string>
     <string name="FocusSmoothScrollingHint">Облегчает панели: отключает живое размытие и преломление при прокрутке. Скругления сохраняются. Выключите, чтобы вернуть прежние эффекты.</string>
     <string name="FocusTotalTime">%1$d мин</string>
     <string name="FocusSettingsSubtitle">Небольшие границы для вашего времени.</string>
-    <string name="FocusGlobalPausedHint">Все ограничения сейчас на паузе. Включить их можно на главном экране Eclipse.</string>
+    <string name="FocusGlobalPausedHint">Все ограничения сейчас на паузе. Включить их можно в настройках unplugram.</string>
     <string name="FocusChannelTitle">Общий лимит каналов</string>
     <string name="FocusChannelHint">Один дневной бюджет на все каналы этого аккаунта, включая каналы без отдельных правил. Переход в другой канал не даёт дополнительного времени. Личные чаты и группы в этот бюджет не входят.</string>
     <string name="FocusChannelEnabled">Ограничивать время в каналах</string>
@@ -178,4 +178,12 @@
     <string name="FocusScenarioBlocked">Действует сценарий «%1$s».</string>
     <string name="FocusChooseScopeHint">Индивидуальные лимиты и расписания</string>
     <string name="FocusScenarioShowMore">Показать ещё</string>
+    <string name="FocusChannelToday">Время в каналах сегодня</string>
+    <string name="FocusBudgetUnset">Без лимита</string>
+    <string name="FocusRemainingChannelTime">Осталось времени в каналах: %1$s</string>
+    <string name="FocusChannelUsedOfTotal">Использовано %1$s из %2$s</string>
+    <string name="FocusRulesSection">Правила использования</string>
+    <string name="FocusAddChatRule">Добавить чат или канал</string>
+    <string name="FocusExtrasSection">Настройки</string>
+    <string name="FocusRecipientsCount">Получателей: %1$d</string>
 </resources>

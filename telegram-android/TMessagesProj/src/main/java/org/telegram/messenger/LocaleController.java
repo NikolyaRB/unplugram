@@ -1470,6 +1470,13 @@ public class LocaleController {
     }
 
     private String getStringInternal(String key, String fallback, int res) {
+        // The client name is the same in local and server-provided language packs.
+        if (res == R.string.AppName || "AppName".equals(key) || res == R.string.Page1Title || "Page1Title".equals(key)) {
+            return ApplicationLoader.applicationContext.getString(R.string.FocusAppName);
+        }
+        if (res == R.string.AppNameBeta || "AppNameBeta".equals(key)) {
+            return ApplicationLoader.applicationContext.getString(R.string.AppNameBeta);
+        }
         final String value = getStringV2(key, res, fallback);
         if (value == null) {
             return "LOC_ERR:" + key;

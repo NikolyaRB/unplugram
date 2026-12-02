@@ -48,14 +48,12 @@ public final class FocusBlockedActivity extends FocusScreenActivity {
         });
         FocusStore store = FocusStore.forAccount(currentAccount);
         LinearLayout column = FocusViews.column(context);
-        FocusViews.label(column, R.string.FocusModeLabel);
-        FocusViews.text(column, context.getString(R.string.FocusPauseTitle), 30, true);
-        LinearLayout details = FocusViews.card(column);
+        LinearLayout details = FocusViews.featureCard(column);
+        FocusViews.heading(FocusViews.text(details, context.getString(R.string.FocusPauseTitle), 30, true));
         FocusViews.text(details, store.title(dialogId), 21, true);
         state = FocusViews.text(details, FocusViews.blockedText(context, store, dialogId), 17, false);
         usage = FocusViews.muted(details, FocusViews.usage(context, store, dialogId), 15);
-        FocusViews.muted(column, context.getString(R.string.FocusCombinedHint), 14);
-        FocusViews.primaryButton(column, R.string.FocusBack, this::finishFragment);
+        FocusViews.primaryButton(details, R.string.FocusBack, this::finishFragment);
         FocusViews.button(column, R.string.FocusEmergency, () -> {
             store.openTemporarily(dialogId);
             openChat();
