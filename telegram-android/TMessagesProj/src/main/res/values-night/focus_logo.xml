@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="focus_logo_background">#191B20</color>
+    <color name="focus_logo_outline">#55BCDF</color>
+</resources>

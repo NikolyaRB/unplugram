@@ -1,6 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="focus_logo_background">#F3ECDC</color>
-    <color name="focus_logo_ink">#191B20</color>
-    <string name="focus_logo_circle" translatable="false">M30,0A30,30 0,1 1,30,60A30,30 0,1 1,30,0Z</string>
-    <string name="focus_logo_mark" translatable="false">M13,18L20,14V33L30,40L40,33V14L47,18V36L30,48L13,36ZM22,26L30,18L38,26V32L30,25L22,32Z</string>
+    <color name="focus_logo_background">#0480B7</color>
+    <color name="focus_logo_ink">#F3ECDC</color>
+    <color name="focus_logo_outline">#F3ECDC</color>
+    <string name="focus_logo_shield" translatable="false">M33.6 10H87.3C107.1 10 120 24.7 120 44.1C120 73.5 99.3 102.3 64.1 117.8C30.4 103.8 10.9 75.4 8 39.1C22.5 36.6 33.6 25.2 33.6 10Z</string>
+    <string name="focus_logo_border" translatable="false">M38.7 15.8H87.1C103.7 15.8 114.2 27.3 114.2 43.7C114.2 70.6 96.9 96 64.1 111.5C35.2 98.4 17.9 74.4 14.4 43.9C27.9 39.3 36.6 29.5 38.7 15.8Z</string>
+    <string name="focus_logo_mark" translatable="false">M30 61.8L98 37.5L51.7 66.8L48.2 79.6L45.5 69.8Z M56.9 71.2L98 37.5L80.7 88.5Z</string>
 </resources>
