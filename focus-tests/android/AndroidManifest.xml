@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.focusgram.smoke">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="30" />
+    <application android:label="Focus offline checks" />
+    <instrumentation android:name="org.focusgram.smoke.FocusInstrumentation" android:targetPackage="org.focusgram.messenger.web" />
+</manifest>

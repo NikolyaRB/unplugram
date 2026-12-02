@@ -1,0 +1,13 @@
+.tooling/
+.signing/
+focus-tests/build/
+focus-tests/android-build/
+focus-tests/android-contracts/
+*.apk
+*.keystore
+local.properties
+
+.tango-input/
+*.p12
+*.jks
+*.perfetto-trace

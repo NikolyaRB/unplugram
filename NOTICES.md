@@ -1,0 +1,75 @@
+# Изменения Eclipse
+
+Eclipse — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
+
+Следующие файлы изменены или добавлены к upstream в версии Eclipse 0.7.5 от 2 декабря 2026 года. Пути указаны относительно `telegram-android`.
+
+- `TMessagesProj/build.gradle`
+- `TMessagesProj/config/release/AndroidManifest_standalone.xml`
+- `TMessagesProj/focus-proguard-rules.pro`
+- `TMessagesProj/jni/CMakeLists.txt`
+- `TMessagesProj/src/main/assets/eclipse_v5.attheme`
+- `TMessagesProj/src/main/assets/eclipse_v6.attheme`
+- `TMessagesProj/src/main/assets/eclipse_v7.attheme`
+- `TMessagesProj/src/main/assets/eclipse_v8.attheme`
+- `TMessagesProj/src/main/assets/eclipse_v9.attheme`
+- `TMessagesProj/src/main/assets/focus.attheme`
+- `TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/LiteMode.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusAccess.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusBudget.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusEntrySession.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusHistory.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusMessagePlan.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusPolicy.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusPurpose.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusRule.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusScenario.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusStore.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusUsage.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusVisit.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusXlsx.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusBlockedActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusBudgetActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusChatSession.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusDashboardActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusEntryGate.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusFriendsActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusHistoryActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusMeter.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusNavigation.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusScenarioEditActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusScenariosActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusScreenActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusSettingsActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusStatusActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusViews.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java`
+- `TMessagesProj/src/main/res/drawable/focus_app_icon.xml`
+- `TMessagesProj/src/main/res/drawable/focus_launch_background.xml`
+- `TMessagesProj/src/main/res/drawable/focus_splash_icon.xml`
+- `TMessagesProj/src/main/res/values-night/styles.xml`
+- `TMessagesProj/src/main/res/values-v21/styles.xml`
+- `TMessagesProj/src/main/res/values-v31/styles.xml`
+- `TMessagesProj/src/main/res/values/focus_strings.xml`
+- `TMessagesProj/src/main/res/values/focus_styles.xml`
+- `TMessagesProj/src/main/res/values/strings.xml`
+- `TMessagesProj/src/main/res/values/styles.xml`
+- `TMessagesProj/src/main/res/xml/auth.xml`
+- `TMessagesProj/src/main/res/xml/auth_menu.xml`
+- `TMessagesProj/src/main/res/xml/sync_contacts.xml`
+- `TMessagesProj_App/build.gradle`
+- `TMessagesProj_AppStandalone/build.gradle`
+- `TMessagesProj_AppStandalone/google-services.json`
+- `build.gradle`
+- `gradle.properties`
+- `settings.gradle`

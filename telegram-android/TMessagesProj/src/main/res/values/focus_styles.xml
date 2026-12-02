@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="FocusTimePickerTheme" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#F5F5F2</item>
+        <item name="android:colorBackground">#111214</item>
+        <item name="android:windowBackground">#111214</item>
+        <item name="android:textColorPrimary">#FAFAF8</item>
+        <item name="android:textColorSecondary">#B9BDC5</item>
+        <item name="android:colorControlNormal">#B9BDC5</item>
+        <item name="android:timePickerStyle">@style/FocusTimePickerWidget</item>
+    </style>
+    <style name="FocusTimePickerWidget" parent="android:style/Widget.Material.TimePicker">
+        <item name="android:headerBackground">#1D1F23</item>
+        <item name="android:numbersTextColor">#FAFAF8</item>
+        <item name="android:numbersBackgroundColor">#08090B</item>
+        <item name="android:numbersSelectorColor">#747A84</item>
+    </style>
+</resources>
