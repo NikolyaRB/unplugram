@@ -1,8 +1,8 @@
-# Изменения unplugram
+# Изменения UnplaGram
 
-unplugram (ранее Eclipse) — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
+UnplaGram (ранее Eclipse) — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
 
-Следующие файлы изменены или добавлены к upstream в версии unplugram 0.8.0 от 2 декабря 2026 года. Пути указаны относительно `telegram-android`.
+Следующие файлы изменены или добавлены к upstream в версии UnplaGram 0.8.1 от 2 декабря 2026 года. Пути указаны относительно `telegram-android`.
 
 - `TMessagesProj/build.gradle`
 - `TMessagesProj/config/release/AndroidManifest_standalone.xml`
@@ -21,6 +21,7 @@ unplugram (ранее Eclipse) — учебный форк Telegram Android по
 - `TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusAccess.java`
+- `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusAppUsage.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusBudget.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusEntrySession.java`
 - `TMessagesProj/src/main/java/org/telegram/messenger/focus/FocusHistory.java`
@@ -36,6 +37,7 @@ unplugram (ранее Eclipse) — учебный форк Telegram Android по
 - `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/Components/blur3/DownscaleScrollableNoiseSuppressor.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusBlockedActivity.java`
@@ -55,12 +57,15 @@ unplugram (ранее Eclipse) — учебный форк Telegram Android по
 - `TMessagesProj/src/main/java/org/telegram/ui/Focus/FocusViews.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java`
 - `TMessagesProj/src/main/res/drawable/focus_app_icon.xml`
 - `TMessagesProj/src/main/res/drawable/focus_launch_background.xml`
 - `TMessagesProj/src/main/res/drawable/focus_splash_icon.xml`
 - `TMessagesProj/src/main/res/values-night/styles.xml`
 - `TMessagesProj/src/main/res/values-v21/styles.xml`
 - `TMessagesProj/src/main/res/values-v31/styles.xml`
+- `TMessagesProj/src/main/res/values/focus_logo.xml`
 - `TMessagesProj/src/main/res/values/focus_strings.xml`
 - `TMessagesProj/src/main/res/values/focus_styles.xml`
 - `TMessagesProj/src/main/res/values/strings.xml`

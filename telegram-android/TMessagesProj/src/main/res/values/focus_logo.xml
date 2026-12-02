@@ -1,0 +1,6 @@
+<resources>
+    <color name="focus_logo_background">#F3ECDC</color>
+    <color name="focus_logo_ink">#191B20</color>
+    <string name="focus_logo_circle" translatable="false">M30,0A30,30 0,1 1,30,60A30,30 0,1 1,30,0Z</string>
+    <string name="focus_logo_mark" translatable="false">M13,18L20,14V33L30,40L40,33V14L47,18V36L30,48L13,36ZM22,26L30,18L38,26V32L30,25L22,32Z</string>
+</resources>

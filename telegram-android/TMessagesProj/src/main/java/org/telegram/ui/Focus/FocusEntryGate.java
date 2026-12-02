@@ -25,12 +25,14 @@ import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.focus.FocusEntrySession;
+import org.telegram.messenger.focus.FocusAppUsage;
 import org.telegram.messenger.focus.FocusPurpose;
 import org.telegram.messenger.focus.FocusStore;
 import org.telegram.messenger.focus.FocusHistory;
 import org.telegram.messenger.FileLog;
 import android.widget.Toast;
 import org.telegram.ui.LaunchActivity;
+import org.telegram.ui.BubbleActivity;
 
 /** Modal purpose gate. Confirmed purposes enter the local account-isolated journal. */
 public final class FocusEntryGate implements Application.ActivityLifecycleCallbacks {
@@ -68,12 +70,17 @@ public final class FocusEntryGate implements Application.ActivityLifecycleCallba
         showIfNeeded(activity);
     }
 
-    @Override public void onActivityResumed(Activity activity) { showIfNeeded(activity); }
+    @Override public void onActivityResumed(Activity activity) {
+        if (isClientWindow(activity)) FocusAppUsage.resume(activity);
+        showIfNeeded(activity);
+    }
+
+    private boolean isClientWindow(Activity activity) {
+        return activity instanceof LaunchActivity || activity instanceof BubbleActivity;
+    }
 
     private void showIfNeeded(Activity activity) {
-        boolean clientWindow = activity instanceof LaunchActivity
-                || "org.telegram.ui.BubbleActivity".equals(activity.getClass().getName());
-        if (!clientWindow || !session.required() || blocks(activity)) return;
+        if (!isClientWindow(activity) || !session.required() || blocks(activity)) return;
         hide();
         owner = activity;
         content = activity.findViewById(android.R.id.content);
@@ -90,7 +97,7 @@ public final class FocusEntryGate implements Application.ActivityLifecycleCallba
         gate.setElevation(AndroidUtilities.dp(200));
         gate.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight);
         LinearLayout column = FocusViews.column(activity);
-        column.setPadding(AndroidUtilities.dp(20), AndroidUtilities.statusBarHeight + AndroidUtilities.dp(28), AndroidUtilities.dp(20), AndroidUtilities.dp(20));
+        column.setPadding(AndroidUtilities.dp(20), AndroidUtilities.statusBarHeight + AndroidUtilities.dp(46), AndroidUtilities.dp(20), AndroidUtilities.dp(20));
         LinearLayout form = FocusViews.featureCard(column);
         ImageView mark = new ImageView(activity);
         mark.setImageResource(R.drawable.focus_app_icon);
@@ -203,6 +210,6 @@ public final class FocusEntryGate implements Application.ActivityLifecycleCallba
     }
     @Override public void onActivityDestroyed(Activity activity) { if (owner == activity) hide(); }
     @Override public void onActivityCreated(Activity activity, Bundle state) { }
-    @Override public void onActivityPaused(Activity activity) { }
+    @Override public void onActivityPaused(Activity activity) { FocusAppUsage.pause(activity); }
     @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
 }

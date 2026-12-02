@@ -280,15 +280,15 @@ public final class FocusInstrumentation extends Instrumentation {
             equal(true, drawable != null);
             Bitmap bitmap = Bitmap.createBitmap(288, 288, Bitmap.Config.ARGB_8888);
             drawable.setBounds(0, 0, 288, 288); drawable.draw(new android.graphics.Canvas(bitmap));
-            int white = 0, black = 0, blue = 0;
+            int milk = 0, ink = 0, blue = 0;
             for (int y = 0; y < 288; y++) for (int x = 0; x < 288; x++) {
                 int pixel = bitmap.getPixel(x, y), r = android.graphics.Color.red(pixel), g = android.graphics.Color.green(pixel), b = android.graphics.Color.blue(pixel);
                 if (android.graphics.Color.alpha(pixel) < 200) continue;
-                if (r > 245 && g > 245 && b > 245) white++;
-                if (r < 10 && g < 10 && b < 10) black++;
+                if (r == 243 && g == 236 && b == 220) milk++;
+                if (r == 25 && g == 27 && b == 32) ink++;
                 if (b > 130 && b > r + 50 && g > r + 25) blue++;
             }
-            equal(true, white > 100); equal(true, black > 50); equal(0, blue);
+            equal(true, milk > 100); equal(true, ink > 50); equal(0, blue);
             try (FileOutputStream stream = new FileOutputStream(new File(context.getExternalFilesDir(null), "eclipse-start-" + night + ".png"))) { bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream); }
             bitmap.recycle();
         }
@@ -696,6 +696,28 @@ public final class FocusInstrumentation extends Instrumentation {
         SystemClock.sleep(1200);
     }
 
+    private long appUsageMillis() throws Exception {
+        long[] millis = new long[1];
+        ui(() -> millis[0] = (Long) call(type("messenger.focus.FocusAppUsage"), "todayMillis"));
+        return millis[0];
+    }
+
+    private void appUsageChecks(Intent intent) throws Exception {
+        equal("UnplaGram", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
+        long before = appUsageMillis();
+        SystemClock.sleep(1000);
+        equal(true, appUsageMillis() >= before + 900);
+        ui(() -> activity.moveTaskToBack(true));
+        SystemClock.sleep(800);
+        long paused = appUsageMillis();
+        SystemClock.sleep(1000);
+        equal(paused, appUsageMillis());
+        context.startActivity(new Intent(intent).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        SystemClock.sleep(1400);
+        equal(true, appUsageMillis() > paused);
+        equal(true, context.getSharedPreferences("focus_app_usage", 0).getLong("millis", 0) > paused);
+    }
+
     private void recreate() throws Exception {
         ActivityMonitor monitor = addMonitor(ROOT + "ui.LaunchActivity", null, false);
         ui(() -> activity.recreate());
@@ -938,6 +960,7 @@ public final class FocusInstrumentation extends Instrumentation {
                 return;
             }
             ui(() -> call(type("ui.ActionBar.Theme"), "applyTheme", call(type("ui.ActionBar.Theme"), "getTheme", "Focus")));
+            appUsageChecks(intent);
             screenshot("00-intro");
             renderingChecks();
             notificationIconChecks();

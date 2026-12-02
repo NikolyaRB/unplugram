@@ -59,7 +59,6 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.text.style.ImageSpan;
 import android.util.LongSparseArray;
 import android.util.Property;
 import android.util.StateSet;
@@ -119,6 +118,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.focus.FocusAppUsage;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
@@ -278,6 +278,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 import me.vkryl.android.animator.BoolAnimator;
@@ -506,6 +507,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private DownloadProgressIcon downloadProgressIcon;
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
+    private ActionBarMenuItem focusUsageItem;
+    private final Runnable updateFocusUsage = this::refreshFocusUsage;
     private ActionBarMenuItem optionsItem;
     private ActionBarMenuItem speedItem;
     public static boolean switchingTheme;
@@ -758,7 +761,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean isPremiumHintUpgrade;
 
     private Long statusDrawableGiftId;
-    private Drawable logoDrawable;
     private AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable statusDrawable;
     private AnimatedStatusView animatedStatusView;
     public RightSlidingDialogContainer rightSlidingDialogContainer;
@@ -2995,6 +2997,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onFragmentDestroy() {
+        AndroidUtilities.cancelRunOnUIThread(updateFocusUsage);
+        focusUsageItem = null;
         super.onFragmentDestroy();
         if (observersGroup != null) {
             observersGroup.removeAllObservers();
@@ -3144,11 +3148,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         ActionBarMenu menu = actionBar.createMenu();
         menu.setTranslationX(-dp(5));
+        focusUsageItem = null;
         if (!onlySelect && folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT) {
-            ActionBarMenuItem focusItem = menu.addItem(9682, context.getString(R.string.FocusTitle));
-            focusItem.setContentDescription(context.getString(R.string.FocusControlCenter));
-            focusItem.setBackground(Theme.createRoundRectDrawable(dp(14), Theme.getColor(Theme.key_windowBackgroundWhite)));
-            focusItem.getTextView().setTypeface(AndroidUtilities.bold());
+            focusUsageItem = menu.addItem(9682, "00:00");
+            focusUsageItem.setOnClickListener(null);
+            focusUsageItem.setClickable(false);
+            focusUsageItem.setFocusable(false);
+            focusUsageItem.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            focusUsageItem.getTextView().setTypeface(AndroidUtilities.bold());
+            focusUsageItem.getTextView().setFontFeatureSettings("tnum");
+            focusUsageItem.getTextView().setTextSize(15);
+            showFocusUsage(FocusAppUsage.todayMillis());
         }
         searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true, false);
         searchItem.setOnClickListener(v -> {
@@ -3448,14 +3458,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             } else {
                 statusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(null, dp(26));
                 statusDrawable.center = true;
-                logoDrawable = context.getResources().getDrawable(R.drawable.telegram_logo_2).mutate();
-                logoDrawable.setBounds(0, dp(2), logoDrawable.getIntrinsicWidth(), dp(2) + logoDrawable.getIntrinsicHeight());
-                // a new drawable (also when the view is recreated after a theme switch made elsewhere): remember its tint, the
-                // theme hook only recolors when the color differs from the last one applied
-                logoDrawable.setColorFilter(lastLogoDrawableColor = getThemedColor(Theme.key_telegram_color_dialogsLogo), PorterDuff.Mode.MULTIPLY);
-                SpannableStringBuilder ssb = new SpannableStringBuilder(getString(R.string.AppName));
-                ssb.setSpan(new ImageSpan(logoDrawable), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                actionBar.setTitle(ssb, statusDrawable);
+                actionBar.setTitle(context.getString(R.string.FocusAppName), statusDrawable);
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
@@ -3802,10 +3805,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
-                if (id == 9682) {
-                    presentFragment(new org.telegram.ui.Focus.FocusDashboardActivity(currentAccount));
-                    return;
-                }
                 if ((id == SearchViewPager.forwardItemId || id == SearchViewPager.gotoItemId || id == SearchViewPager.deleteItemId || id == SearchViewPager.speedItemId) && searchViewPager != null) {
                     searchViewPager.onActionBarItemClick(id);
                     return;
@@ -6957,9 +6956,26 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private void refreshFocusUsage() {
+        if (focusUsageItem == null) return;
+        long millis = FocusAppUsage.todayMillis();
+        showFocusUsage(millis);
+        long minute = FocusAppUsage.MINUTE_MILLIS;
+        AndroidUtilities.runOnUIThread(updateFocusUsage, minute - millis % minute);
+    }
+
+    private void showFocusUsage(long millis) {
+        long minutes = millis / FocusAppUsage.MINUTE_MILLIS;
+        String clock = String.format(Locale.getDefault(), "%02d:%02d", minutes / 60, minutes % 60);
+        focusUsageItem.setText(clock);
+        focusUsageItem.setContentDescription(focusUsageItem.getContext().getString(R.string.FocusAppTimeToday, clock));
+    }
+
     @Override
     public void onResume() {
         super.onResume();
+        AndroidUtilities.cancelRunOnUIThread(updateFocusUsage);
+        refreshFocusUsage();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
         }
@@ -7179,6 +7195,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onPause() {
+        AndroidUtilities.cancelRunOnUIThread(updateFocusUsage);
         super.onPause();
         if (storiesBulletin != null) {
             storiesBulletin.hide();
@@ -14172,7 +14189,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
-    private int lastLogoDrawableColor;
     private int lastPremiumStarColor;
 
     private void updateStatusColors() {
@@ -14295,13 +14311,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     }
                     if (dialogStoriesCell != null) {
                         dialogStoriesCell.updateColors();
-                    }
-                    if (logoDrawable != null) {
-                        final int logoColor = getThemedColor(Theme.key_telegram_color_dialogsLogo);
-                        if (logoColor != lastLogoDrawableColor) {
-                            lastLogoDrawableColor = logoColor;
-                            logoDrawable.setColorFilter(logoColor, PorterDuff.Mode.MULTIPLY);
-                        }
                     }
                     // actionModeCloseView: colors are kept by its ThemeBind bindings
                     if (fragmentSearchField != null) {
