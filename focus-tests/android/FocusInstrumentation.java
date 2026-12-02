@@ -280,15 +280,20 @@ public final class FocusInstrumentation extends Instrumentation {
             equal(true, drawable != null);
             Bitmap bitmap = Bitmap.createBitmap(288, 288, Bitmap.Config.ARGB_8888);
             drawable.setBounds(0, 0, 288, 288); drawable.draw(new android.graphics.Canvas(bitmap));
-            int milk = 0, ink = 0, blue = 0;
+            boolean dark = night == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            int backgroundColor = dark ? 0x191B20 : 0x0480B7;
+            int background = 0, mark = 0, outline = 0;
             for (int y = 0; y < 288; y++) for (int x = 0; x < 288; x++) {
-                int pixel = bitmap.getPixel(x, y), r = android.graphics.Color.red(pixel), g = android.graphics.Color.green(pixel), b = android.graphics.Color.blue(pixel);
+                int pixel = bitmap.getPixel(x, y);
                 if (android.graphics.Color.alpha(pixel) < 200) continue;
-                if (r == 243 && g == 236 && b == 220) milk++;
-                if (r == 25 && g == 27 && b == 32) ink++;
-                if (b > 130 && b > r + 50 && g > r + 25) blue++;
+                int rgb = pixel & 0x00FFFFFF;
+                if (rgb == backgroundColor) background++;
+                if (rgb == 0xF3ECDC) mark++;
+                if (rgb == 0x55BCDF) outline++;
             }
-            equal(true, milk > 100); equal(true, ink > 50); equal(0, blue);
+            equal(true, background > 100);
+            equal(true, mark > 100);
+            if (dark) equal(true, outline > 50);
             try (FileOutputStream stream = new FileOutputStream(new File(context.getExternalFilesDir(null), "eclipse-start-" + night + ".png"))) { bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream); }
             bitmap.recycle();
         }
