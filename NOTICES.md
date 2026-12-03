@@ -1,8 +1,8 @@
-# Изменения UnplaGram
+# Изменения UnpluGram
 
-UnplaGram (ранее Eclipse) — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
+UnpluGram (ранее Eclipse) — учебный форк Telegram Android под GNU GPL v2 или новее. Текст лицензии сохранён. Основой служит Telegram Android 13.2.2, коммит `21f7d109da6ab3506c9e9577f98c6a38771ab335`.
 
-Следующие файлы изменены или добавлены к upstream в версии UnplaGram 0.8.2 от 3 декабря 2026 года. Пути указаны относительно `telegram-android`.
+Следующие файлы изменены или добавлены к upstream в версии UnpluGram 0.8.3 от 3 декабря 2026 года. Пути указаны относительно `telegram-android`.
 
 - `TMessagesProj/build.gradle`
 - `TMessagesProj/config/release/AndroidManifest_standalone.xml`
@@ -59,6 +59,7 @@ UnplaGram (ранее Eclipse) — учебный форк Telegram Android по
 - `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java`
 - `TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java`
+- `TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java`
 - `TMessagesProj/src/main/res/drawable/focus_app_icon.xml`
 - `TMessagesProj/src/main/res/drawable/focus_launch_background.xml`
 - `TMessagesProj/src/main/res/drawable/focus_splash_icon.xml`

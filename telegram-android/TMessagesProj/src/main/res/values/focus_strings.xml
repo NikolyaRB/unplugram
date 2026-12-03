@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="FocusAppName" translatable="false">UnplaGram</string>
+    <string name="FocusAppName" translatable="false">UnpluGram</string>
     <string name="FocusTitle">@string/FocusAppName</string>
     <string name="FocusMenu">Ограничения времени</string>
     <string name="FocusSave">Сохранить</string>
@@ -29,7 +29,7 @@
     <string name="FocusOn">Включено</string>
     <string name="FocusChat">Чат</string>
     <string name="FocusPreview">Предпросмотр ограничен. Откройте чат для настройки.</string>
-    <string name="FocusControlCenter">Настройки UnplaGram</string>
+    <string name="FocusControlCenter">Настройки UnpluGram</string>
     <string name="FocusHero">Время под контролем</string>
     <string name="FocusHeroSubtitle">Ваши чаты, ваше время, ваши правила.</string>
     <string name="FocusModeLabel">РЕЖИМ ФОКУСА</string>
@@ -50,16 +50,16 @@
     <string name="FocusDailySummary">Лимит: %1$d мин в день</string>
     <string name="FocusScheduleSummary">Пауза: %1$s–%2$s</string>
     <string name="FocusAppearance">Оформление</string>
-    <string name="FocusPaletteName">Оформление UnplaGram</string>
+    <string name="FocusPaletteName">Оформление UnpluGram</string>
     <string name="FocusPaletteHint">Стеклянная панель и спокойные полупрозрачные поверхности.</string>
-    <string name="FocusApplyPalette">Применить палитру UnplaGram</string>
+    <string name="FocusApplyPalette">Применить палитру UnpluGram</string>
     <string name="FocusPaletteApplied">Палитра применена</string>
-    <string name="FocusFooter">UnplaGram · 0.8.1</string>
+    <string name="FocusFooter">UnpluGram · 0.8.3</string>
     <string name="FocusSmoothScrolling">Плавная прокрутка</string>
     <string name="FocusSmoothScrollingHint">Облегчает панели: отключает живое размытие и преломление при прокрутке. Скругления сохраняются. Выключите, чтобы вернуть прежние эффекты.</string>
     <string name="FocusTotalTime">%1$d мин</string>
     <string name="FocusSettingsSubtitle">Небольшие границы для вашего времени.</string>
-    <string name="FocusGlobalPausedHint">Все ограничения сейчас на паузе. Включить их можно в настройках UnplaGram.</string>
+    <string name="FocusGlobalPausedHint">Все ограничения сейчас на паузе. Включить их можно в настройках UnpluGram.</string>
     <string name="FocusChannelTitle">Общий лимит каналов</string>
     <string name="FocusChannelHint">Один дневной бюджет на все каналы этого аккаунта, включая каналы без отдельных правил. Переход в другой канал не даёт дополнительного времени. Личные чаты и группы в этот бюджет не входят.</string>
     <string name="FocusChannelEnabled">Ограничивать время в каналах</string>

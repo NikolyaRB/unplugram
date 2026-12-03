@@ -708,7 +708,7 @@ public final class FocusInstrumentation extends Instrumentation {
     }
 
     private void appUsageChecks(Intent intent) throws Exception {
-        equal("UnplaGram", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
+        equal("UnpluGram", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
         long before = appUsageMillis();
         SystemClock.sleep(1000);
         equal(true, appUsageMillis() >= before + 900);
