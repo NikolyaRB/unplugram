@@ -34,8 +34,8 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
 
     <application
-        android:icon="@drawable/focus_app_icon"
-        android:roundIcon="@drawable/focus_app_icon"
+        android:icon="@drawable/focus_launcher_icon"
+        android:roundIcon="@drawable/focus_launcher_icon"
         android:label="@string/FocusAppName"
         android:theme="@style/Theme.TMessages.Start"
         android:hardwareAccelerated="true"
