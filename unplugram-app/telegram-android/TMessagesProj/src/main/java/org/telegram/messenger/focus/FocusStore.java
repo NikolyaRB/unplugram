@@ -152,12 +152,27 @@ public final class FocusStore {
         preferences.edit().remove("friend_name_" + id).remove("friend_text_" + id).apply();
     }
 
-    public String commonMessage(String fallback) { return preferences.getString("share_message", fallback); }
+    public List<String> messageTemplates(String fallback) {
+        String saved = preferences.getString("message_templates", null);
+        if (saved != null) {
+            try {
+                JSONArray array = new JSONArray(saved);
+                List<String> drafts = new ArrayList<>();
+                for (int i = 0; i < array.length(); i++) drafts.add(array.getString(i));
+                return FocusMessagePlan.templates(drafts);
+            } catch (Exception error) {
+                FileLog.e(error);
+            }
+        }
+        String previous = preferences.getString("share_message", fallback);
+        return FocusMessagePlan.templates(Collections.singletonList(previous));
+    }
+
     public String friendMessage(long id) { return preferences.getString("friend_text_" + id, ""); }
 
-    public void saveMessages(String common, Map<Long, String> custom) {
-        String valid = FocusMessagePlan.checked(common);
-        SharedPreferences.Editor editor = preferences.edit().putString("share_message", valid);
+    public void saveMessageTemplates(List<String> drafts, Map<Long, String> custom) {
+        JSONArray templates = new JSONArray(FocusMessagePlan.templates(drafts));
+        SharedPreferences.Editor editor = preferences.edit().putString("message_templates", templates.toString());
         for (Map.Entry<Long, String> entry : custom.entrySet()) {
             String text = entry.getValue().trim();
             if (!text.isEmpty()) FocusMessagePlan.checked(text);

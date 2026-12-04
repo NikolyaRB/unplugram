@@ -4,9 +4,9 @@
 
 ## Что уже сделано
 
-Исходный код Telegram Android загружен в `telegram-android` с закреплённым HEAD `21f7d109da6ab3506c9e9577f98c6a38771ab335`. Добавлены модуль Focus, ресурсы и точки подключения в клиенте. Инструменты установлены локально внутри `.tooling`.
+Локальная ветка UnpluGram 0.9.0 включает Telegram Android 13.4.4 (`7606ec2c479e52973bb7f6bee76ce30dfa925370`) и модуль Focus. Инструменты установлены локально внутри `.tooling`.
 
-Готовый файл 0.7.5: `artifacts/Eclipse-arm64-v8a-v0.7.5-optimized.apk`; `Eclipse-arm64-v8a-optimized.apk` содержит ту же последнюю сборку. Используется `assembleAfatDebug` с оптимизацией R8. Нативные исходники после 0.4 не менялись; использованы библиотеки полной сборки 0.4 с проверкой совпадения содержимого. Результаты сборки и проверок записаны в `docs/VALIDATION.md`.
+Подписанный APK для ARM64 и контрольная сумма доступны в [релизе UnpluGram 0.9.0](https://github.com/NikolyaRB/unplugram/releases/tag/v0.9.0). Сборка использует `assembleAfatDebug` с оптимизацией R8 и нативными библиотеками Telegram Android 13.4.4.
 
 ## Повторная сборка на этом компьютере
 
@@ -27,7 +27,7 @@
 | Компонент | Расположение |
 | --- | --- |
 | Temurin JDK 17.0.21.1+2 | `.tooling/jdk17/jdk-17.0.21.1+2` |
-| Gradle 8.13 | `.tooling/gradle-8.13` |
+| Gradle 9.9.2 | Wrapper в `telegram-android/gradle/wrapper` |
 | Android SDK, NDK, CMake, adb | `.tooling/android-sdk` |
 | Кэш Gradle | `.tooling/gradle-cache` |
 | Служебные данные Android tools | `.tooling/android-user` |
@@ -36,18 +36,18 @@
 
 Согласно файлам README, Dockerfile и Gradle в закреплённом upstream:
 
-- JDK 17 для Gradle 8.13.
+- JDK 17 для Gradle 9.9.2.
 - Android SDK Platform 36, Build Tools 35.0.0 и 36.0.0, Platform Tools. Версия 35 понадобилась медиамодулям и установлена Gradle автоматически.
-- Android NDK 27.2.12479018.
+- Android NDK 27.2.12479018 для APK и 28.2.13676358 для настройки тестового модуля Media3.
 - CMake 3.22.1.
 - Git с доступом к GitHub для загрузки полного дерева и submodules.
 
-Все перечисленные компоненты уже установлены в проекте. Android Studio для этой сборки не требуется. Первые проверки ядра выполнялись на JBR 25 от PyCharm; затем они повторно прошли на установленном JDK 17.
+Android Studio для этой сборки не требуется. Первые проверки ядра выполнялись на JBR 25 от PyCharm; затем они повторно прошли на установленном JDK 17.
 
 Если `sdkmanager` уже доступен, компоненты устанавливаются командой:
 
 ```powershell
-sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.2.12479018" "cmake;3.22.1"
+sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.2.12479018" "ndk;28.2.13676358" "cmake;3.22.1"
 ```
 
 ## Команда сборки
@@ -63,7 +63,7 @@ sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.
 
 Параметр `-PrepareSources` нужен для подготовки новой сокращённой копии upstream: снимает sparse checkout основного дерева и загружает submodules. На текущем компьютере исходники уже подготовлены. У медиамодуля сохранён собственный sparse checkout, исключающий тестовые видео/аудио; производственные исходники и конфигурация находятся на точном закреплённом коммите.
 
-Последующие запуски выполняются без `-PrepareSources`. Скрипт предпочитает установленный локальный Gradle; при его отсутствии использует Gradle wrapper через Java, поскольку upstream не содержит `gradlew.bat`. Кэш сохраняется внутри `.tooling/gradle-cache`.
+Последующие запуски выполняются без `-PrepareSources`. Скрипт запускает закреплённый в исходниках Gradle wrapper через Java. Кэш сохраняется внутри `.tooling/gradle-cache`.
 
 Выбран вариант `:TMessagesProj_AppStandalone:assembleAfatDebug`. Ожидаемый файл:
 
@@ -145,7 +145,7 @@ build-local.ps1 теперь по умолчанию передаёт -Optimized
 
 Режим harness `-e regressionPerf true` сравнивает темы Focus/Night и активный/остановленный учёт времени в настоящем ChatActivity. Во всех восьми образцах одинаковые 300 сообщений, включено размытие, выключено преломление; это штатное сочетание эффектов выбранного профиля Telegram. Режим не отключает стекло ради улучшения результата. Для измерения остановите Gradle и используйте один и тот же GPU эмулятора; результаты SwiftShader нельзя напрямую сравнивать с `-gpu host`.
 
-Официальная 13.3.1 получена для сравнения как FETCH_HEAD `5fc363df8fdccbe9bf636a4be1a958c2832f3cd5`. Рабочая основа остаётся на 13.2.2: новая upstream содержит изменения в 287 файлах, включая новые нативные зависимости, и не подменяет собой проверку причин регрессии Eclipse.
+Для исторического сравнения прокрутки использовалась официальная сборка Telegram 13.3.1. Этот замер относится к версии UnpluGram на базе 13.2.2.
 
 В 0.7.3 перенесены два небольших исправления DialogsActivity из этой upstream: getTop вместо анимированного getY при расчёте смещения шапки и получение ViewHolder по layout-позиции, когда adapter-позиции временно неизвестны после обновления списка. Палитра генерируется `node tools/generate-focus-theme.mjs` в `assets/eclipse_v8.attheme`; новое имя исключает использование кэшированного файла прежней темы. Предыдущий v7 сохранён для сравнения.
 

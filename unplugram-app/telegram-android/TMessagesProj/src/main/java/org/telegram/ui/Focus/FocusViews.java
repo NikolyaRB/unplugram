@@ -308,7 +308,7 @@ final class FocusViews {
         primaryButton(details, R.string.FocusBack, back);
         button(column, R.string.FocusEmergency, temporary);
         muted(column, context.getString(R.string.FocusEmergencyHint), 13);
-        button(column, R.string.FocusShare, share);
+        if (share != null) button(column, R.string.FocusShare, share);
         button(column, R.string.FocusEdit, edit);
         return column;
     }

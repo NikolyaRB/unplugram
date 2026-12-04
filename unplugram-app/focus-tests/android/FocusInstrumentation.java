@@ -151,7 +151,11 @@ public final class FocusInstrumentation extends Instrumentation {
         Map<Long, String> messages = new LinkedHashMap<>();
         messages.put(92001L, "Аня, сейчас отдыхаю от ленты. Если срочно — позвони.");
         messages.put(92002L, "");
-        call(store, "saveMessages", "Сейчас у меня пауза в Telegram. Отвечу позже.", messages);
+        String oldText = "Сейчас у меня пауза. Отвечу позже.";
+        context.getSharedPreferences("focus_v1_0_0", 0).edit().putString("share_message", oldText).commit();
+        equal(java.util.Collections.singletonList(oldText), call(store, "messageTemplates", ""));
+        call(store, "saveMessageTemplates", java.util.Arrays.asList(oldText, "Напиши, если срочно"), messages);
+        equal(java.util.Arrays.asList(oldText, "Напиши, если срочно"), call(store, "messageTemplates", ""));
         equal(messages.get(92001L), call(store(0), "friendMessage", 92001L));
         equal("", call(store(0), "friendMessage", 92002L));
         equal(0, ((Map<?, ?>) call(store(1), "friends")).size());
@@ -707,6 +711,43 @@ public final class FocusInstrumentation extends Instrumentation {
         return millis[0];
     }
 
+    private void preparedMessagesChecks() throws Exception {
+        Map<Long, String> recipient = new LinkedHashMap<>();
+        recipient.put(92001L, "Анна");
+        Object scenario = scenario("prepared-message-test", "SELECTED", true, false, 0, 0, 0, recipient);
+        ui(() -> call(store(0), "saveScenario", scenario));
+        Bundle args = new Bundle();
+        args.putLong("user_id", 92001L);
+        present(make("ui.ChatActivity", args));
+        Object blocked = call(layout, "getLastFragment");
+        equal(type("ui.Focus.FocusBlockedActivity"), blocked.getClass());
+        android.app.AlertDialog[] chooser = new android.app.AlertDialog[1];
+        ui(() -> {
+            View root = (View) call(blocked, "getFragmentView");
+            int resource = context.getResources().getIdentifier("FocusShare", "string", context.getPackageName());
+            ArrayList<View> buttons = new ArrayList<>();
+            root.findViewsWithText(buttons, context.getString(resource), View.FIND_VIEWS_WITH_TEXT);
+            equal(1, buttons.size());
+            equal(true, buttons.get(0).performClick());
+            chooser[0] = (android.app.AlertDialog) call(blocked, "getVisibleDialog");
+            equal(3, chooser[0].getListView().getAdapter().getCount());
+            equal("Аня, сейчас отдыхаю от ленты. Если срочно — позвони.", chooser[0].getListView().getAdapter().getItem(0));
+        });
+        screenshot("05-review-messages");
+        ui(() -> {
+            android.widget.ListView items = chooser[0].getListView();
+            equal(true, items.performItemClick(items.getChildAt(0), 0, items.getAdapter().getItemId(0)));
+        });
+        screenshot("08-confirm-prepared-message");
+        ui(() -> {
+            android.app.AlertDialog confirmation = (android.app.AlertDialog) call(blocked, "getVisibleDialog");
+            equal(true, confirmation != chooser[0]);
+            equal(true, confirmation.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled());
+            confirmation.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
+            call(store(0), "deleteScenario", "prepared-message-test");
+        });
+    }
+
     private void appUsageChecks(Intent intent) throws Exception {
         equal("UnpluGram", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
         long before = appUsageMillis();
@@ -1006,25 +1047,9 @@ public final class FocusInstrumentation extends Instrumentation {
                 for (int i = 0; i < column.getChildCount(); i++) equal(View.LAYER_TYPE_NONE, column.getChildAt(i).getLayerType());
             });
             screenshot("03-channel-budget");
-            show("FocusFriendsActivity", 0, false);
+            show("FocusFriendsActivity", 0);
             screenshot("04-friend-templates");
-            Object compose = show("FocusFriendsActivity", 0, true);
-            screenshot("05-review-messages");
-            ui(() -> {
-                ArrayList<CheckBox> boxes = new ArrayList<>();
-                collect((View) call(compose, "getFragmentView"), boxes);
-                equal(2, boxes.size());
-                boxes.get(0).setChecked(false);
-                Method render = compose.getClass().getDeclaredMethod("renderRecipients");
-                render.setAccessible(true);
-                render.invoke(compose);
-                boxes.clear();
-                collect((View) call(compose, "getFragmentView"), boxes);
-                equal(false, boxes.get(0).isChecked()); // editing recipients must not reselect someone
-            });
-            ui(() -> scrollOf((View) call(compose, "getFragmentView")).fullScroll(View.FOCUS_DOWN));
-            SystemClock.sleep(500);
-            screenshot("08-compose-bottom");
+            preparedMessagesChecks();
             Bundle args = new Bundle(); args.putLong("chat_id", 91002L);
             show("FocusBlockedActivity", 0, -91002L, args);
             screenshot("06-blocked-channel");

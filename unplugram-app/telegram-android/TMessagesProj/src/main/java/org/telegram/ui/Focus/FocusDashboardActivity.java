@@ -106,8 +106,7 @@ public final class FocusDashboardActivity extends FocusScreenActivity {
         LinearLayout settings = FocusViews.card(column);
         FocusViews.label(settings, R.string.FocusExtrasSection);
         FocusViews.navigation(settings, R.drawable.msg_contacts, context.getString(R.string.FocusFriends),
-                context.getString(R.string.FocusRecipientsCount, store.friends().size()),
-                () -> presentFragment(new FocusFriendsActivity(currentAccount, false)));
+                null, () -> presentFragment(new FocusFriendsActivity(currentAccount)));
         FocusViews.navigation(settings, R.drawable.msg_theme, context.getString(R.string.FocusPaletteName), null, Theme::selectEclipseTheme);
     }
 

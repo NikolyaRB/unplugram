@@ -25,8 +25,8 @@ if ($PrepareSources) {
     & git -C $repo sparse-checkout disable
     if ($LASTEXITCODE -ne 0) { throw 'Не удалось загрузить полное дерево исходников' }
     $gitRoot = & git -C $repo rev-parse --show-toplevel
-    if ($LASTEXITCODE -ne 0) { throw 'Не удалось определить корень Git-репозитория' }
-    & git -C $gitRoot submodule update --init --recursive --depth 1
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось найти корень Git-репозитория' }
+    & git -c core.longpaths=true -C $gitRoot submodule update --init --recursive --depth 1
     if ($LASTEXITCODE -ne 0) { throw 'Не удалось загрузить submodules' }
 }
 if (-not (Test-Path -LiteralPath "$repo\TMessagesProj\jni\CMakeLists.txt")) {
@@ -46,12 +46,7 @@ try {
         $arguments = @(':TMessagesProj_AppStandalone:assembleAfatDebug', "-PfocusAbi=$Abi", '--max-workers=4', '--console=plain', '--stacktrace')
         if ($Optimized) { $arguments += '-PfocusOptimized=true' }
         if ($Info) { $arguments += '--info' }
-        $localGradle = Join-Path $root '.tooling\gradle-8.13\bin\gradle.bat'
-        if (Test-Path -LiteralPath $localGradle) {
-            & $localGradle @arguments
-        } else {
-            & "$JavaHome\bin\java.exe" '-classpath' 'gradle/wrapper/gradle-wrapper.jar' 'org.gradle.wrapper.GradleWrapperMain' @arguments
-        }
+        & "$JavaHome\bin\java.exe" '-classpath' 'gradle/wrapper/gradle-wrapper.jar' 'org.gradle.wrapper.GradleWrapperMain' @arguments
         if ($LASTEXITCODE -ne 0) { throw 'Сборка APK завершилась с ошибкой; смотрите журнал Gradle выше.' }
     } finally { Pop-Location }
 } finally {

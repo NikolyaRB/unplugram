@@ -8,10 +8,12 @@ import org.telegram.messenger.focus.FocusEntrySession;
 import org.telegram.messenger.focus.FocusBudget;
 
 import java.time.ZonedDateTime;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
-import java.util.LinkedHashMap;
 
 /** No Android SDK or test dependencies required. Runs the production Java policy and timer. */
 public final class FocusCoreTest {
@@ -115,25 +117,18 @@ public final class FocusCoreTest {
         equal(FocusPolicy.Reason.NONE, FocusAccess.evaluate(true, false, true, 1,
                 channels.getOrDefault("2026-11-24", 0L), off, 0, noon + 86_400_000, MOSCOW));
 
-        Map<Long, String> selected = new LinkedHashMap<>();
-        selected.put(101L, " Для Саши ");
-        selected.put(202L, "   ");
-        Map<Long, String> plan = FocusMessagePlan.build(" Общий текст ", selected);
-        equal("Для Саши", plan.get(101L));
-        equal("Общий текст", plan.get(202L));
-        equal(2, plan.size());
-        equal(" Для Саши ", selected.get(101L)); // planning does not mutate draft
-        invalid(() -> FocusMessagePlan.build("", selected));
-        invalid(() -> FocusMessagePlan.build("ok", new LinkedHashMap<>()));
-        selected.put(-1L, "Group");
-        invalid(() -> FocusMessagePlan.build("ok", selected));
-        selected.remove(-1L);
-        selected.put(202L, new String(new char[2001]).replace('\0', 'x'));
-        invalid(() -> FocusMessagePlan.build("ok", selected));
+        List<String> drafts = Arrays.asList(" Общий текст ", "Позвонить", "   ", "Общий текст");
+        List<String> templates = FocusMessagePlan.templates(drafts);
+        equal(Arrays.asList("Общий текст", "Позвонить"), templates);
+        equal(" Общий текст ", drafts.get(0));
+        equal(Arrays.asList("Для Саши", "Общий текст", "Позвонить"), FocusMessagePlan.forRecipient(templates, " Для Саши "));
+        equal(Arrays.asList("Позвонить", "Общий текст"), FocusMessagePlan.forRecipient(templates, "Позвонить"));
+        equal(templates, FocusMessagePlan.forRecipient(templates, "  "));
+        equal(Arrays.asList("Общий текст", "Позвонить"), templates);
+        equal(Collections.emptyList(), FocusMessagePlan.templates(Collections.singletonList(" ")));
+        invalid(() -> FocusMessagePlan.templates(Collections.singletonList(new String(new char[2001]).replace('\0', 'x'))));
         equal(2000, FocusMessagePlan.checked(new String(new char[2000]).replace('\0', 'x')).length());
-        Map<Long, String> tooMany = new LinkedHashMap<>();
-        for (long i = 1; i <= 11; i++) tooMany.put(i, "");
-        invalid(() -> FocusMessagePlan.build("ok", tooMany));
+        invalid(() -> FocusMessagePlan.templates(Collections.nCopies(11, "текст")));
         equal("Ответить другу", FocusPurpose.checked(" \u00a0Ответить\n другу  "));
         equal(true, FocusPurpose.valid("ДЗ"));
         equal(true, FocusPurpose.valid("Check task #42"));

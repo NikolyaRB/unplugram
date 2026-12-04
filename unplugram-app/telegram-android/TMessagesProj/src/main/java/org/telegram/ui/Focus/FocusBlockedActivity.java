@@ -60,8 +60,9 @@ public final class FocusBlockedActivity extends FocusScreenActivity {
             Toast.makeText(context, R.string.FocusEmergencyGranted, Toast.LENGTH_LONG).show();
         });
         FocusViews.muted(column, context.getString(R.string.FocusEmergencyHint), 13);
-        FocusViews.button(column, R.string.FocusShare,
-                () -> presentFragment(new FocusFriendsActivity(currentAccount, true)));
+        if (FocusPreparedMessages.recipient(currentAccount, dialogId) != null) {
+            FocusViews.button(column, R.string.FocusShare, () -> FocusPreparedMessages.choose(this, dialogId));
+        }
         FocusViews.button(column, R.string.FocusRetry, () -> {
             if (store.reason(dialogId) != FocusPolicy.Reason.NONE) {
                 Toast.makeText(context, FocusViews.blockedText(context, store, dialogId), Toast.LENGTH_LONG).show();

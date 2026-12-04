@@ -1,24 +1,33 @@
 package org.telegram.messenger.focus;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 
-/** Builds the entire user-reviewed batch before any send is attempted. No automatic triggers. */
+/** Validates saved templates and orders the choices for a single recipient. */
 public final class FocusMessagePlan {
     public static final int MAX_FRIENDS = 10;
+    public static final int MAX_TEMPLATES = 10;
     public static final int MAX_LENGTH = 2000;
     private FocusMessagePlan() { }
 
-    public static Map<Long, String> build(String common, Map<Long, String> selected) {
-        if (selected.isEmpty() || selected.size() > MAX_FRIENDS) throw new IllegalArgumentException("Select friends");
-        String fallback = checked(common);
-        Map<Long, String> plan = new LinkedHashMap<>();
-        for (Map.Entry<Long, String> entry : selected.entrySet()) {
-            if (entry.getKey() <= 0) throw new IllegalArgumentException("Personal chats only");
-            String custom = entry.getValue() == null ? "" : entry.getValue().trim();
-            plan.put(entry.getKey(), custom.isEmpty() ? fallback : checked(custom));
+    public static List<String> templates(List<String> drafts) {
+        if (drafts.size() > MAX_TEMPLATES) throw new IllegalArgumentException("Too many templates");
+        LinkedHashSet<String> valid = new LinkedHashSet<>();
+        for (String draft : drafts) {
+            if (draft != null && !draft.trim().isEmpty()) valid.add(checked(draft));
         }
-        return plan;
+        return new ArrayList<>(valid);
+    }
+
+    public static List<String> forRecipient(List<String> common, String personal) {
+        List<String> choices = new ArrayList<>(common);
+        if (personal != null && !personal.trim().isEmpty()) {
+            String text = checked(personal);
+            choices.remove(text);
+            choices.add(0, text);
+        }
+        return choices;
     }
 
     public static String checked(String text) {

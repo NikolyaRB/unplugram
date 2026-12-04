@@ -144,7 +144,8 @@ public final class FocusChatSession {
                     hideCover(); update();
                     Toast.makeText(activity, R.string.FocusEmergencyGranted, Toast.LENGTH_LONG).show();
                 },
-                () -> chat.presentFragment(new FocusFriendsActivity(chat.getCurrentAccount(), true))));
+                FocusPreparedMessages.recipient(chat.getCurrentAccount(), dialogId) == null
+                        ? null : () -> FocusPreparedMessages.choose(chat, dialogId)));
         ((ViewGroup) activity.getWindow().getDecorView()).addView(cover, new ViewGroup.LayoutParams(-1, -1));
         cover.requestFocus();
     }
