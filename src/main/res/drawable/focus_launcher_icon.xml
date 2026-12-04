@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#0F1114" android:pathData="M54 2A52 52 0 1 1 54 106A52 52 0 1 1 54 2Z" />
+    <group
+        android:scaleX=".66"
+        android:scaleY=".66"
+        android:translateX="11.76"
+        android:translateY="11.76">
+        <path android:fillColor="#191B20" android:pathData="@string/focus_logo_shield" />
+        <path
+            android:pathData="@string/focus_logo_border"
+            android:strokeColor="#55BCDF"
+            android:strokeWidth="2.55"
+            android:strokeLineJoin="round" />
+        <path android:fillColor="#F3ECDC" android:pathData="@string/focus_logo_mark" />
+    </group>
+</vector>
