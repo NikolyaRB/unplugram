@@ -1,5 +1,7 @@
 # Сборка Android APK
 
+Команды ниже выполняются из папки `unplugram-app`.
+
 ## Что уже сделано
 
 Исходный код Telegram Android загружен в `telegram-android` с закреплённым HEAD `21f7d109da6ab3506c9e9577f98c6a38771ab335`. Добавлены модуль Focus, ресурсы и точки подключения в клиенте. Инструменты установлены локально внутри `.tooling`.
@@ -50,7 +52,7 @@ sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.
 
 ## Команда сборки
 
-Пример из корня проекта, пути заменяются на фактические:
+Подставьте фактические пути к JDK и Android SDK.
 
 ```powershell
 .\tools\build-mvp.ps1 `
