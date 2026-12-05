@@ -1,6 +1,6 @@
 # Проверка на POCO X6 Pro
 
-APK версии 0.9.0 подходит для POCO X6 Pro и других смартфонов с arm64-v8a и Android 6.0 (API 23) или новее. [Скачать APK](https://github.com/NikolyaRB/unplugram/releases/download/v0.9.0/UnpluGram-arm64-v8a-v0.9.0.apk).
+APK версии 0.9.1 подходит для POCO X6 Pro и других смартфонов с arm64-v8a и Android 6.0 (API 23) или новее. [Скачать APK](https://github.com/NikolyaRB/unplugram/releases/download/v0.9.1/UnpluGram-arm64-v8a-v0.9.1.apk).
 
 ## Установка
 

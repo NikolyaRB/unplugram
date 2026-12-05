@@ -7346,7 +7346,8 @@ public class Theme {
                 for (int a = 0; a < read; a++) {
                     if (bytes[a] == '\n') {
                         int len = a - start + 1;
-                        String line = new String(bytes, start, len - 1);
+                        int lineEnd = a > start && bytes[a - 1] == '\r' ? a - 1 : a;
+                        String line = new String(bytes, start, lineEnd - start);
                         if (line.startsWith("WLS=")) {
                             if (wallpaperLink != null && wallpaperLink.length > 0) {
                                 wallpaperLink[0] = line.substring(4);

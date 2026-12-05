@@ -883,6 +883,38 @@ public final class FocusInstrumentation extends Instrumentation {
         if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) collect(((ViewGroup) view).getChildAt(i), checks);
     }
 
+    private void themeLineEndingChecks() throws Exception {
+        Class<?> theme = type("ui.ActionBar.Theme");
+        int background = theme.getField("key_windowBackgroundWhite").getInt(null);
+        int title = theme.getField("key_chats_name").getInt(null);
+        int message = theme.getField("key_chats_message").getInt(null);
+        int wallpaperOffset = theme.getField("key_wallpaperFileOffset").getInt(null);
+        String url = "https://t.me/bg/sample?mode=blur";
+        File file = File.createTempFile("theme-line-endings-", ".attheme", context.getCacheDir());
+        try {
+            for (String lineBreak : new String[] {"\n", "\r\n"}) {
+                byte[] header = (String.join(lineBreak, "windowBackgroundWhite=#ff191b20",
+                        "chats_name=#fffafaf8", "chats_message=#ffb9bdc5", "WLS=" + url, "WPS") + lineBreak)
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                try (FileOutputStream stream = new FileOutputStream(file)) {
+                    stream.write(header);
+                    stream.write(new byte[] {3, 13, 10, 4});
+                }
+                String[] wallpaperLink = new String[1];
+                android.util.SparseIntArray colors = (android.util.SparseIntArray)
+                        call(theme, "getThemeFileValues", file, null, wallpaperLink);
+                equal(0xff191b20, colors.get(background));
+                equal(0xfffafaf8, colors.get(title));
+                equal(0xffb9bdc5, colors.get(message));
+                equal(url, wallpaperLink[0]);
+                equal(header.length, colors.get(wallpaperOffset, -1));
+            }
+        } finally {
+            file.delete();
+        }
+    }
+
+
     private void verifyEclipseTheme() throws Exception {
         Class<?> theme = type("ui.ActionBar.Theme");
         equal("Focus", call(call(theme, "getActiveTheme"), "getKey"));
@@ -1006,6 +1038,8 @@ public final class FocusInstrumentation extends Instrumentation {
                 return;
             }
             ui(() -> call(type("ui.ActionBar.Theme"), "applyTheme", call(type("ui.ActionBar.Theme"), "getTheme", "Focus")));
+            ui(this::verifyEclipseTheme);
+            themeLineEndingChecks();
             appUsageChecks(intent);
             screenshot("00-intro");
             renderingChecks();
