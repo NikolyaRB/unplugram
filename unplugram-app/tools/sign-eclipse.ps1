@@ -7,11 +7,11 @@ $root = Split-Path -Parent $PSScriptRoot
 $signing = Join-Path $root '.signing'
 $keystore = Join-Path $signing 'eclipse-release.p12'
 $passwordFile = Join-Path $signing 'keystore-password.txt'
-$lineage = Join-Path $signing 'eclipse.lineage'
+$lineage = Join-Path $signing 'eclipse-restricted.lineage'
+$previousLineage = Join-Path $signing 'eclipse.lineage'
 $jdk = Get-ChildItem (Join-Path $root '.tooling/jdk17') -Directory | Select-Object -First 1
 $env:JAVA_HOME = $jdk.FullName
 $signer = Join-Path $root '.tooling/android-sdk/build-tools/36.0.0/apksigner.bat'
-$oldKey = Join-Path $root 'telegram-android/TMessagesProj/config/release.keystore'
 $inputPath = [IO.Path]::GetFullPath($InputApk)
 $outputPath = [IO.Path]::GetFullPath($OutputApk)
 if ($inputPath -eq $outputPath) { throw 'Use a separate output APK so the previous signature stays reviewable.' }
@@ -26,6 +26,9 @@ foreach ($sid in @($currentUser, [Security.Principal.SecurityIdentifier]::new('S
     $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid, 'FullControl', $inherit, 'None', 'Allow'))
 }
 [IO.FileSystemAclExtensions]::SetAccessControl([IO.DirectoryInfo]::new($signing), $acl)
+if ((Test-Path -LiteralPath $previousLineage) -and -not (Test-Path -LiteralPath $lineage)) {
+    throw 'Restore the restricted signing lineage before building a release.'
+}
 if (-not (Test-Path -LiteralPath $keystore)) {
     if (Test-Path -LiteralPath $passwordFile) { throw 'Signing password exists without its keystore; restore the key before continuing.' }
     $random = [byte[]]::new(32)
@@ -35,15 +38,17 @@ if (-not (Test-Path -LiteralPath $keystore)) {
     if ($LASTEXITCODE -ne 0) { throw 'Eclipse key creation failed.' }
 }
 if (-not (Test-Path -LiteralPath $passwordFile)) { throw 'Restore the local keystore password; a replacement key would break future updates.' }
-if (-not (Test-Path -LiteralPath $lineage)) {
-    # Approved transitional trust: existing signature permissions must be redeclared on the first update.
-    & $signer rotate --out $lineage --old-signer --ks $oldKey --ks-key-alias androidkey --ks-pass pass:android --key-pass pass:android --set-installed-data true --set-shared-uid false --set-permission true --set-rollback false --set-auth false --new-signer --ks $keystore --ks-key-alias eclipse --ks-pass "file:$passwordFile"
-    if ($LASTEXITCODE -ne 0) { throw 'Signing lineage creation failed.' }
+$aapt = Join-Path $root '.tooling/android-sdk/build-tools/36.0.0/aapt2.exe'
+$badging = & $aapt dump badging $inputPath
+if ($LASTEXITCODE -ne 0 -or -not ($badging -match "^sdkVersion:'(2[89]|[3-9][0-9]|[0-9]{3,})'$")) {
+    throw 'Release APKs must declare Android 9 (API 28) or later.'
 }
-& $signer sign --out $outputPath --lineage $lineage --rotation-min-sdk-version 28 --v4-signing-enabled false --ks $oldKey --ks-key-alias androidkey --ks-pass pass:android --key-pass pass:android --next-signer --ks $keystore --ks-key-alias eclipse --ks-pass "file:$passwordFile" $inputPath
+$options = @('--v1-signing-enabled', 'false', '--v2-signing-enabled', 'false', '--v4-signing-enabled', 'false')
+if (Test-Path -LiteralPath $lineage) {
+    $options += @('--lineage', $lineage, '--rotation-min-sdk-version', '28')
+}
+& $signer sign --out $outputPath @options --ks $keystore --ks-key-alias eclipse --ks-pass "file:$passwordFile" $inputPath
 if ($LASTEXITCODE -ne 0) { throw 'APK signing failed.' }
 & $signer verify --verbose --print-certs $outputPath
 if ($LASTEXITCODE -ne 0) { throw 'Signed APK verification failed.' }
-& (Join-Path $jdk.FullName 'bin/keytool.exe') -exportcert -rfc -keystore $keystore -alias eclipse '-storepass:file' $passwordFile -file (Join-Path $root 'artifacts/eclipse-signing-certificate.pem')
-if ($LASTEXITCODE -ne 0) { throw 'Public certificate export failed.' }
 Write-Output "Signed Eclipse APK: $outputPath"

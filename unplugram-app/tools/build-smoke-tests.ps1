@@ -19,6 +19,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Smoke test D8 failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Smoke manifest linking failed' }
 & "$env:JAVA_HOME\bin\jar.exe" uf (Join-Path $output 'unsigned.apk') -C $dex classes.dex
 & "$buildTools\zipalign.exe" -f 4 (Join-Path $output 'unsigned.apk') (Join-Path $output 'aligned.apk')
-& "$buildTools\apksigner.bat" sign --ks (Join-Path $root 'telegram-android\TMessagesProj\config\release.keystore') --ks-key-alias androidkey --ks-pass pass:android --key-pass pass:android --out (Join-Path $output 'FocusSmoke.apk') (Join-Path $output 'aligned.apk')
-if ($LASTEXITCODE -ne 0) { throw 'Smoke APK signing failed' }
+& (Join-Path $PSScriptRoot 'sign-eclipse.ps1') -InputApk (Join-Path $output 'aligned.apk') -OutputApk (Join-Path $output 'FocusSmoke.apk')
 Write-Output (Join-Path $output 'FocusSmoke.apk')

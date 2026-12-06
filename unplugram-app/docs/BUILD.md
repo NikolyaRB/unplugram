@@ -97,6 +97,8 @@ $adb = 'T:\.tooling\android-sdk\platform-tools\adb.exe'
 
 ## API и конфигурация
 
+Для Firebase положите конфигурацию своего проекта в "TMessagesProj_AppStandalone/google-services.json". Для Google Maps можно задать свой ключ в локальных настройках Gradle через "unplugramMapsApiKey". Без этих настроек сборка работает с чатами, а Google Maps и push через Firebase недоступны. Подписанные сборки текущей ветки требуют Android 9 или новее.
+
 В исходниках сохранены демонстрационные настройки upstream. По документации Telegram они пригодны для тестирования, но для выпуска своего клиента необходимо получить собственные `api_id` и `api_hash` через [my.telegram.org](https://my.telegram.org), раздел API development tools.
 
 Файлы конфигурации полного upstream:
@@ -105,7 +107,7 @@ $adb = 'T:\.tooling\android-sdk\platform-tools\adb.exe'
 - `gradle.properties` — `APP_PACKAGE` и параметры подписи.
 - `TMessagesProj/config` — манифесты, подпись и конфигурация сервисов.
 
-Название тестового приложения — «Eclipse», пакет — `org.focusgram.messenger.web`. Назначены отдельная иконка и тип системного аккаунта Android, автообновления upstream отключены. Сохранены демонстрационные API/сервисные настройки; для публичного выпуска нужны собственные настройки. Промежуточный APK Gradle подписан тестовым ключом; выдаваемый APK 0.7.2 переподписывается собственным ключом Eclipse с цепочкой ротации.
+Название тестового приложения — «Eclipse», пакет — `org.focusgram.messenger.web`. Назначены отдельная иконка и тип системного аккаунта Android, автообновления upstream отключены. Сохранены демонстрационные API/сервисные настройки; для публичного выпуска нужны собственные настройки. Промежуточный APK использует локальную подпись Gradle. Для выпуска он подписывается ключом UnpluGram.
 
 Официальные инструкции: [сборка Telegram Android](https://github.com/TelegramMessenger/Telegram-Android#compilation-guide), [получение API ID](https://core.telegram.org/api/obtaining_api_id).
 

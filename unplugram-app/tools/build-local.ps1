@@ -34,7 +34,11 @@ try {
     New-Item -ItemType Directory -Force -Path $artifacts | Out-Null
     $suffix = if ($DebugBuild) { 'debug' } else { 'optimized' }
     $destination = Join-Path $artifacts "Eclipse-$Abi-$suffix.apk"
-    & (Join-Path $PSScriptRoot 'sign-eclipse.ps1') -InputApk $apk -OutputApk $destination
+    if ($DebugBuild) {
+        Copy-Item -LiteralPath $apk -Destination $destination -Force
+    } else {
+        & (Join-Path $PSScriptRoot 'sign-eclipse.ps1') -InputApk $apk -OutputApk $destination
+    }
     $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
     [IO.File]::WriteAllText($destination + '.sha256', $hash + '  ' + [IO.Path]::GetFileName($destination) + "`n")
     & 'T:\.tooling\android-sdk\build-tools\36.0.0\aapt2.exe' dump badging $apk

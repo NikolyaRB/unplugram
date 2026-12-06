@@ -28,7 +28,8 @@ android {
     buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
-    defaultConfig.manifestPlaceholders = [focusProfileable: project.hasProperty('focusProfileable').toString()]
+    defaultConfig.manifestPlaceholders += [unplugramMapsApiKey: providers.gradleProperty('unplugramMapsApiKey').orElse('').get()]
+    defaultConfig.manifestPlaceholders += [focusProfileable: project.hasProperty('focusProfileable').toString()]
 
 
     lint {
@@ -45,22 +46,6 @@ android {
     androidResources {
         noCompress += "pack"
         localeFilters += ["zz"]
-    }
-
-    signingConfigs {
-        debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
-        }
-
-        release {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
-        }
     }
 
     packaging {
@@ -85,7 +70,6 @@ android {
             matchingFallbacks = ['release']
             debuggable false
             jniDebuggable false
-            signingConfig signingConfigs.release
             applicationIdSuffix ".web"
             minifyEnabled true
             shrinkResources true
@@ -125,7 +109,7 @@ android {
         if (project.hasProperty('focusAbi')) {
             externalNativeBuild.cmake.arguments '-DFOCUS_BUILD=ON'
         }
-        minSdk 23
+        minSdk(project.hasProperty('focusOptimized') ? 28 : 23)
         targetSdk 36
         versionName APP_VERSION_NAME
         ndkVersion "27.2.12479018"
@@ -158,4 +142,6 @@ telegramApp {
     apkName = "app.apk"
 }
 
-apply plugin: 'com.google.gms.google-services'
+if (file('google-services.json').isFile()) {
+    apply plugin: 'com.google.gms.google-services'
+}

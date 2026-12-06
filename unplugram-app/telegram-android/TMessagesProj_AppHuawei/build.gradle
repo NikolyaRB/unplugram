@@ -34,6 +34,7 @@ android {
     buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
+    defaultConfig.manifestPlaceholders += [unplugramMapsApiKey: providers.gradleProperty('unplugramMapsApiKey').orElse('').get()]
 
 
     lint {
@@ -50,22 +51,6 @@ android {
     androidResources {
         noCompress += "pack"
         localeFilters += ["zz"]
-    }
-
-    signingConfigs {
-        debug {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
-        }
-
-        release {
-            storeFile file("../TMessagesProj/config/release.keystore")
-            storePassword RELEASE_STORE_PASSWORD
-            keyAlias RELEASE_KEY_ALIAS
-            keyPassword RELEASE_KEY_PASSWORD
-        }
     }
 
     packaging {
@@ -88,7 +73,6 @@ android {
         release {
             debuggable false
             jniDebuggable false
-            signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources false
             multiDexEnabled true
@@ -157,4 +141,6 @@ telegramApp {
     apkName = "app-huawei.apk"
 }
 
-apply plugin: 'com.google.gms.google-services'
+if (file('google-services.json').isFile()) {
+    apply plugin: 'com.google.gms.google-services'
+}

@@ -14,6 +14,7 @@ import androidx.collection.LongSparseArray;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONArray;
@@ -1842,7 +1843,8 @@ public class PushListenerController {
             if (hasServices == null) {
                 try {
                     int resultCode = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(ApplicationLoader.applicationContext);
-                    hasServices = resultCode == ConnectionResult.SUCCESS;
+                    hasServices = resultCode == ConnectionResult.SUCCESS
+                            && FirebaseOptions.fromResource(ApplicationLoader.applicationContext) != null;
                 } catch (Exception e) {
                     FileLog.e(e);
                     hasServices = false;
