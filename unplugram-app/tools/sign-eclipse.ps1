@@ -40,7 +40,7 @@ if (-not (Test-Path -LiteralPath $keystore)) {
 if (-not (Test-Path -LiteralPath $passwordFile)) { throw 'Restore the local keystore password; a replacement key would break future updates.' }
 $aapt = Join-Path $root '.tooling/android-sdk/build-tools/36.0.0/aapt2.exe'
 $badging = & $aapt dump badging $inputPath
-if ($LASTEXITCODE -ne 0 -or -not ($badging -match "^sdkVersion:'(2[89]|[3-9][0-9]|[0-9]{3,})'$")) {
+if ($LASTEXITCODE -ne 0 -or -not ($badging -match "^(?:minSdkVersion|sdkVersion):'(2[89]|[3-9][0-9]|[0-9]{3,})'$")) {
     throw 'Release APKs must declare Android 9 (API 28) or later.'
 }
 $options = @('--v1-signing-enabled', 'false', '--v2-signing-enabled', 'false', '--v4-signing-enabled', 'false')
