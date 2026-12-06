@@ -4,9 +4,9 @@
 
 ## Что уже сделано
 
-Локальная ветка UnpluGram 0.9.1 включает Telegram Android 13.4.4 (`7606ec2c479e52973bb7f6bee76ce30dfa925370`) и модуль Focus. Инструменты установлены локально внутри `.tooling`.
+Локальная ветка UnpluGram 0.9.2 включает Telegram Android 13.4.4 (`7606ec2c479e52973bb7f6bee76ce30dfa925370`) и модуль Focus. Инструменты установлены локально внутри `.tooling`.
 
-Подписанный APK для ARM64 и контрольная сумма доступны в [релизе UnpluGram 0.9.1](https://github.com/NikolyaRB/unplugram/releases/tag/v0.9.1). Сборка использует `assembleAfatDebug` с оптимизацией R8 и нативными библиотеками Telegram Android 13.4.4.
+Подписанный APK для ARM64 и контрольная сумма доступны в [релизе UnpluGram 0.9.2](https://github.com/NikolyaRB/unplugram/releases/tag/v0.9.2). Сборка использует `assembleAfatDebug` с оптимизацией R8 и нативными библиотеками Telegram Android 13.4.4.
 
 ## Повторная сборка на этом компьютере
 
